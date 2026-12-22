@@ -1,0 +1,306 @@
+diff --color -ru -x 'proto*' proto/src/components/pos/CartPanel.tsx proto2/src/components/pos/CartPanel.tsx
+--- proto/src/components/pos/CartPanel.tsx	2026-12-22 13:04:02.059101688 -0600
++++ proto2/src/components/pos/CartPanel.tsx	2026-12-22 13:38:11.471076375 -0600
+@@ -28,9 +28,21 @@
+   onClearCustomer: () => void
+   sessionLocked: boolean
+   onOpenSession: () => void
++  /** Última venta: se queda a la vista hasta que empieza la siguiente. */
++  ultimaVenta?: { folio: string; cambio: number; sinRed: boolean } | null
++  /** Sin internet solo se cobra en efectivo. */
++  sinRed?: boolean
+ }
+ 
+-export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessionLocked, onOpenSession }: Props) {
++export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessionLocked, onOpenSession, ultimaVenta, sinRed = false }: Props) {
++  useEffect(() => {
++    const f4 = (e: KeyboardEvent) => {
++      if (e.key !== 'F4' || document.querySelector('.dax-modal')) return
++      e.preventDefault(); setClienteAbierto(true)
++    }
++    window.addEventListener('keydown', f4)
++    return () => window.removeEventListener('keydown', f4)
++  }, [])
+   const { cart, requiresInvoice, updateQty, removeItem, setDiscount, setPrice, setForcedTier,
+           addItem, applyCajaToAll, restoreAutoTier,
+           setRequiresInvoice, clearCart, isProcessing } = usePOSStore()
+@@ -375,7 +387,15 @@
+ 
+       {/* Items */}
+       <div className="flex-1 overflow-y-auto">
+-        {isEmpty ? (
++        {isEmpty && ultimaVenta ? (
++          <div data-testid="ultima-venta" className="flex flex-col items-center justify-center h-full text-center p-8">
++            <i className={`fa-solid ${ultimaVenta.sinRed ? 'fa-cloud-arrow-up text-dax-warning' : 'fa-circle-check text-dax-success'} text-4xl mb-3`} aria-hidden="true" />
++            <p className="text-dax-muted text-sm">{ultimaVenta.sinRed ? 'Venta guardada en este equipo' : `Venta ${ultimaVenta.folio} registrada`}</p>
++            <p className="text-dax-muted text-sm mt-4">{ultimaVenta.cambio > 0 ? 'Entrega de cambio' : 'Cobro exacto'}</p>
++            <p className="font-black tabular-nums text-dax-text" style={{ fontSize: 56, lineHeight: 1.1 }}>{formatCurrency(ultimaVenta.cambio)}</p>
++            {ultimaVenta.sinRed && <p className="text-dax-muted text-sm mt-3">Se enviará al volver el internet.</p>}
++          </div>
++        ) : isEmpty ? (
+           <div className="flex flex-col items-center justify-center h-full text-center p-8">
+             <i className="fa-solid fa-shopping-cart text-dax-faint text-4xl mb-3" />
+             <p className="text-dax-muted text-sm">Carrito vacío</p>
+@@ -957,9 +977,9 @@
+           {/* Las clases van completas (no armadas con plantilla) para que Tailwind no las purgue. */}
+           {([['CASH', 'pos-pago-efectivo', 'fa-money-bill', 'Efectivo'], ['CARD', 'pos-pago-tarjeta', 'fa-credit-card', 'Tarjeta'],
+             ['TRANSFER', 'pos-pago-transfer', 'fa-mobile-screen', 'Transfer.'], ['MIXED', 'pos-pago-mixto', 'fa-layer-group', 'Mixto']] as const).map(([metodo, clase, icono, rotulo]) => (
+-            <button key={metodo} type="button" onClick={() => onPay(metodo)} disabled={isEmpty} className={`pos-pago ${clase}`}>
++            <button key={metodo} type="button" onClick={() => onPay(metodo)} disabled={isEmpty || (sinRed && metodo !== 'CASH')} title={sinRed && metodo !== 'CASH' ? 'Sin internet solo se cobra en efectivo' : undefined} className={`pos-pago ${clase}`}>
+               <i className={`fa-solid ${icono} text-lg`} aria-hidden="true" />
+-              <span>{rotulo}</span>
++              <span>{rotulo}{metodo === 'CASH' && !esTelefono && <kbd className="ml-1.5 text-[11px] font-mono opacity-70">F9</kbd>}</span>
+             </button>
+           ))}
+         </div>
+diff --color -ru -x 'proto*' proto/src/components/pos/modals/CashPaymentModal.tsx proto2/src/components/pos/modals/CashPaymentModal.tsx
+--- proto/src/components/pos/modals/CashPaymentModal.tsx	2026-12-22 13:04:02.059874841 -0600
++++ proto2/src/components/pos/modals/CashPaymentModal.tsx	2026-12-22 13:37:28.676664687 -0600
+@@ -17,7 +17,8 @@
+   const [printTicket, setPrintTicket] = useState(true)
+   const [loading, setLoading] = useState(false)
+ 
+-  const receivedNum = parseFloat(received) || 0
++  // Vacío = pago exacto: escáner + F9 + Enter cobra sin teclear el importe.
++  const receivedNum = received === '' ? total : parseFloat(received) || 0
+   const change = receivedNum - total
+   // Espejo del guard del backend (sales.py): falta de pago o sobrepago >10x
+   // son 422. Vale más avisarlo aquí que dejar que el cobro falle al final.
+@@ -70,6 +71,7 @@
+             value={received}
+             onChange={(e) => setReceived(e.target.value)}
+             onKeyDown={(e) => { if (e.key === 'Enter' && isValid && !loading) submit() }}
++            placeholder={total.toFixed(2)}
+             className="dax-input text-4xl font-black text-center tabular-nums py-3"
+             inputMode="decimal"
+             min={0}
+diff --color -ru -x 'proto*' proto/src/components/pos/ProductSearch.tsx proto2/src/components/pos/ProductSearch.tsx
+--- proto/src/components/pos/ProductSearch.tsx	2026-12-22 13:04:02.059478923 -0600
++++ proto2/src/components/pos/ProductSearch.tsx	2026-12-22 13:38:51.268737257 -0600
+@@ -7,6 +7,7 @@
+ import type { Product, ProductVariant } from '../../types/products'
+ import { ProductDetailModal } from './modals/ProductDetailModal'
+ import { VariantPickerModal } from './modals/VariantPickerModal'
++import { lineaDeCaja } from '../../pages/pos/cartTiers'
+ import { needsPicker, pickVariantForCart, variantShortLabel } from './variantPicker'
+ import { formatCurrency } from '../../utils/currency'
+ import { useExchangeRateStore } from '../../store/exchangeRateStore'
+@@ -159,6 +160,34 @@
+     debounceRef.current = setTimeout(() => search(val), debounceMs)
+   }
+ 
++  // Lector: el código de la caja agrega la caja completa, no una pieza.
++  const agregarEscaneo = (p: Product, codigo: string) => {
++    const empaque = p.packaging_units?.find((k) => k.barcode === codigo.trim())
++    const tier = empaque && p.prices?.find((t) => t.linked_package_id === empaque.id)
++    if (!tier) { addOrPick(p); return }
++    const piezas = cartQtyUnits(p.id)
++    if (piezas + tier.min_quantity > Number(p.stock_total ?? 0)) {
++      setLimitId(p.id); setTimeout(() => setLimitId(null), 2000); return
++    }
++    addItem(lineaDeCaja({ product_id: p.id, base_price: Number(p.price), sku: p.sku, name: p.sale_name ?? p.name, price: Number(p.price), quantity: 1, discount: 0, subtotal: Number(p.price), stock: Number(p.stock_total ?? 0), prices: p.prices, packaging_units: p.packaging_units } as any, tier as any, 1))
++    setQuery(''); setResults([]); devolverFoco()
++  }
++  const escaneoRef = useRef<(c: string) => void>(() => {})
++  escaneoRef.current = (c) => { search(c).then((d) => { if (d.length === 1) agregarEscaneo(d[0], c); else setQuery(c) }) }
++  useEffect(() => {
++    const hayModal = () => !!document.querySelector('.dax-modal, [role="dialog"][aria-modal="true"]')
++    const foco = () => setTimeout(() => { if (!hayModal()) inputRef.current?.focus() }, 60)
++    const escaneo = (e: Event) => { if (!hayModal()) escaneoRef.current((e as CustomEvent).detail) }
++    const tecla = (e: KeyboardEvent) => {
++      if (e.key === 'F2') { e.preventDefault(); if (!hayModal()) { inputRef.current?.focus(); inputRef.current?.select() } return }
++      const t = e.target as HTMLElement
++      if (hayModal() || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.key === ' ' || /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return
++      inputRef.current?.focus()
++    }
++    window.addEventListener('pos:foco', foco); window.addEventListener('pos:escaneo', escaneo); window.addEventListener('keydown', tecla, true)
++    return () => { window.removeEventListener('pos:foco', foco); window.removeEventListener('pos:escaneo', escaneo); window.removeEventListener('keydown', tecla, true) }
++  }, [])
++
+   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+     if (e.key !== 'Enter') return
+     e.preventDefault()
+@@ -168,12 +197,12 @@
+     // exactly one, auto-add. Otherwise run the search immediately; cajero can
+     // confirm again on the fresh result set.
+     if (val.trim() && lastSearchTargetRef.current === val && resultsRef.current.length === 1) {
+-      addOrPick(resultsRef.current[0])
++      agregarEscaneo(resultsRef.current[0], val)
+       return
+     }
+     search(val).then((data) => {
+       if (lastSearchTargetRef.current === val && data.length === 1) {
+-        addOrPick(data[0])
++        agregarEscaneo(data[0], val)
+       }
+     })
+   }
+@@ -422,7 +451,7 @@
+                           {tiers.slice(1).map((t, i) => (
+                             <div
+                               key={i}
+-                              className="rounded-md px-1.5 py-1 flex flex-col items-center justify-center"
++                              className="rounded-md px-0.5 py-1 flex flex-col min-w-0 items-center justify-center"
+                               style={{ background: t.bg, border: `1px solid ${t.border}` }}
+                               title={t.name}
+                             >
+@@ -430,7 +459,7 @@
+                                     style={{ color: t.color }}>
+                                 {t.label}
+                               </span>
+-                              <span className="text-xs font-black tabular-nums leading-tight mt-0.5 whitespace-nowrap truncate block w-full text-center"
++                              <span className="text-[11px] tracking-tight font-black tabular-nums leading-tight mt-0.5 whitespace-nowrap truncate block w-full text-center"
+                                     style={{ color: t.color }}>
+                                 {formatCurrency(t.value)}
+                               </span>
+diff --color -ru -x 'proto*' proto/src/pages/pos/POS.tsx proto2/src/pages/pos/POS.tsx
+--- proto/src/pages/pos/POS.tsx	2026-12-22 13:22:24.460017326 -0600
++++ proto2/src/pages/pos/POS.tsx	2026-12-22 13:38:11.471665955 -0600
+@@ -62,7 +62,12 @@
+ // comer el ruido del mostrador y nadie se entera del descuadre.
+ type Toast = { msg: string; type: 'success' | 'error'; sticky?: boolean }
+ 
++import { red } from '../../proto-api'
++
+ export function POS() {
++  const [sinRed, setSinRed] = useState(!red.on)
++  useEffect(() => { const f = () => setSinRed(!red.on); red.subs.add(f); return () => { red.subs.delete(f) } }, [])
++  const [ultimaVenta, setUltimaVenta] = useState<{ folio: string; cambio: number; sinRed: boolean } | null>(null)
+   const { user } = useAuthStore()
+   const store = usePOSStore()
+   const total = usePOSStore((s) => s.total())
+@@ -97,7 +102,7 @@
+   // queda un aviso con el botón; se va solo al empezar la siguiente venta.
+   const [ticketWa, setTicketWa] = useState<{ id: string; venta?: SalesDocument } | null>(null)
+   const [avisoVenta, setAvisoVenta] = useState<{ id: string; folio: string } | null>(null)
+-  useEffect(() => { if (itemCount > 0) setAvisoVenta(null) }, [itemCount])
++  useEffect(() => { if (itemCount > 0) { setAvisoVenta(null); setUltimaVenta(null) } }, [itemCount])
+ 
+   const [checkingSession, setCheckingSession] = useState(true)
+   const [showSessionModal, setShowSessionModal] = useState(false)
+@@ -368,6 +373,8 @@
+         : ''
+       if (valeUsado) quitarVale()
+       showToast(`Venta ${folio} registrada${changeStr}${fiadoStr}${valeStr}`)
++      setUltimaVenta({ folio, cambio: change, sinRed: false })
++      window.dispatchEvent(new Event('pos:foco'))
+       if (esTelefono && saleId) setAvisoVenta({ id: saleId, folio })
+       // Auto-imprimir vía agente local si hay impresora configurada,
+       // salvo que el cajero haya apagado "Imprimir Ticket" en el modal.
+@@ -377,11 +384,14 @@
+       // Red caída: encolar en IndexedDB y liberar el carrito para seguir operando.
+       if (isNetworkError(err)) {
+         try {
++          const cambio = Math.max(0, payments.reduce((a, p) => a + p.amount, 0) - total)
+           await enqueueSale(payload)
+           store.clearCart()
+           setPayModal(null)
+           const updated = await listPending()
+           setOfflineQueue(updated)
++          setUltimaVenta({ folio: '', cambio, sinRed: true })
++          window.dispatchEvent(new Event('pos:foco'))
+           showToast('Venta guardada — se enviará al reconectar')
+           // Sin red no hay ticket, pero el agente es local y sí responde.
+           abrirCajonSinTicket(payments)
+@@ -496,8 +506,8 @@
+   // Snapshot del carrito a tabla `parked_tickets`. NO crea SalesDocument,
+   // NO descuenta stock, NO consume folio. Hand-off entre PCs vía
+   // `parkedTicketsApi.list/resume`.
+-  const parkSale = useCallback(async () => {
+-    if (store.isProcessing || store.cart.length === 0) return
++  const parkSale = useCallback(async (): Promise<boolean> => {
++    if (store.isProcessing || store.cart.length === 0) return false
+     store.setIsProcessing(true)
+     try {
+       // Si veníamos editando un pausado existente, eliminamos el viejo y
+@@ -519,9 +529,12 @@
+       showToast('Ticket pausado')
+       // Refrescar lista inmediatamente
+       parkedTicketsApi.list().then((l) => store.setParkedTickets(l)).catch(() => {})
++      window.dispatchEvent(new Event('pos:foco'))
++      return true
+     } catch (err: unknown) {
+       const detail = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail
+       showToast(errorDetailText(detail, 'Error al pausar el ticket'), 'error')
++      return false
+     } finally {
+       store.setIsProcessing(false)
+     }
+@@ -569,6 +582,8 @@
+   // tiers, descuentos y override manual de precio.
+   const loadOrder = useCallback(async (parkedId: string) => {
+     try {
++      // Con un carrito abierto, se pausa antes de cargar el otro: nunca se pierde.
++      if (store.cart.length > 0 && !(await parkSale())) return
+       const parked = await parkedTicketsApi.resume(parkedId)
+       const cartJson = (parked.cart_json ?? {}) as {
+         items?: CartItem[]
+@@ -593,7 +608,20 @@
+       const detail = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail
+       showToast(errorDetailText(detail, 'Error al reanudar el ticket'), 'error')
+     }
+-  }, [store])
++  }, [store, parkSale])
++
++  useEffect(() => {
++    const atajo = (e: KeyboardEvent) => {
++      if (e.key !== 'F8' && e.key !== 'F9') return
++      e.preventDefault()
++      if (payModal || document.querySelector('.dax-modal') || !store.activeSession) return
++      if (e.key === 'F9') { if (store.cart.length > 0) setPayModal('CASH') }
++      else if (store.cart.length > 0) void parkSale()
++      else setLeftTab('pending')
++    }
++    window.addEventListener('keydown', atajo)
++    return () => window.removeEventListener('keydown', atajo)
++  }, [store, parkSale, payModal])
+ 
+   // Mesa → cobro: el plano de mesas navega a /pos?parked=<ticket> y aquí se
+   // carga la cuenta directo al carrito (una sola vez; luego se limpia la URL).
+@@ -626,6 +654,8 @@
+         else setPayModal(method)
+       }}
+       onPark={parkSale}
++      ultimaVenta={ultimaVenta}
++      sinRed={sinRed}
+       customerName={store.customerName}
+       onClearCustomer={() => store.setCustomer(null, null)}
+       sessionLocked={!store.activeSession}
+@@ -730,6 +760,12 @@
+           )}
+         </button>
+ 
++        {sinRed && (
++          <span data-testid="sin-red" role="status" className="flex items-center gap-2 text-sm font-semibold px-3 rounded-xl min-h-[44px] bg-dax-warning-soft text-dax-text border border-dax-warning">
++            <i className="fa-solid fa-wifi text-xs" aria-hidden="true" /> Sin internet, cobra en efectivo
++          </span>
++        )}
++
+         {/* Spacer */}
+         <div className="flex-1" />
+ 
+@@ -844,7 +880,11 @@
+           </button>
+           <div className="w-px h-4 flex-shrink-0" style={{ background: 'var(--dax-border-dim)' }} />
+           <button
+-            onClick={() => setClosingSession(true)}
++            onClick={() => {
++              if (sinRed) showToast('Para cerrar turno necesitas internet', 'error')
++              else if (offlineQueue.length > 0) { showToast('Primero envía o resuelve las ventas pendientes', 'error'); setShowOfflineModal(true) }
++              else setClosingSession(true)
++            }}
+             className="dax-btn-icon flex items-center gap-2 text-sm font-semibold px-2.5 md:px-3.5 rounded-xl min-h-[44px] text-dax-muted hover:text-dax-danger transition-colors"
+             title="Cerrar turno"
+             aria-label="Cerrar turno"
+diff --color -ru -x 'proto*' proto/src/utils/offlineQueue.ts proto2/src/utils/offlineQueue.ts
+--- proto/src/utils/offlineQueue.ts	2026-12-22 13:22:24.459593285 -0600
++++ proto2/src/utils/offlineQueue.ts	2026-12-22 13:37:28.676621276 -0600
+@@ -23,7 +23,7 @@
+ const STORE = 'pending_sales'
+ 
+ /** Mínimo tiempo de espera antes de reintentar una venta encolada (ms). */
+-export const REPLAY_MIN_AGE_MS = 2 * 60 * 1000 // 2 min
++export const REPLAY_MIN_AGE_MS = 0 // 2 min
+ 
+ export interface PendingSale {
+   id: string // UUID v4 generado en cliente

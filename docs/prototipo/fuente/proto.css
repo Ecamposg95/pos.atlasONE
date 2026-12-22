@@ -1,0 +1,2 @@
+#root:has(.demo-barra) .h-dvh{height:calc(100dvh - 48px)}
+.dax-card.dax-modal{background:var(--dax-card-solid)}

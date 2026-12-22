@@ -1,0 +1,892 @@
+/* Atlas Horizon (2026-11-18): Inter para todo, JetBrains Mono para folios y códigos.
+   Sin peso 700: lo más pesado que se descarga es 600. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ══════════════════════════════════════════
+     PALETA ATLAS — invariante (ambos temas)
+  ══════════════════════════════════════════ */
+  :root {
+    --atlas-primary-400: #FFC08A;
+    --atlas-primary-500: #FFA14A;
+    --atlas-primary-600: #FF6A1F;
+    --atlas-primary-700: #EA580C;
+    --atlas-secondary-400: #FFD3A8;
+    --atlas-secondary-500: #FFA14A;
+    --atlas-secondary-600: #C2410C;
+    --atlas-success:  #34d399;
+    --atlas-warning:  #fbbf24;
+    --atlas-danger:   #fb7185;
+
+    /* ── MODO CLARO (default) — "Niebla" (2026-11-20): niebla fría, tinta
+       índigo y ember como acento, con el índigo como segundo color. Sustituye
+       al papel cálido ("Paper"). La luz es ember + índigo difuminados, con
+       grano, como en las referencias de marca. ── */
+    --dax-bg:          #ECECF0;   /* niebla */
+    --dax-surface:     #E3E3EA;
+    --dax-card:        rgba(255, 255, 255, 0.74);
+    --dax-card-solid:  #ffffff;
+    --dax-accent:      #F2622A;   /* ember sobre niebla */
+    --dax-accent-glow: rgba(242, 98, 42, 0.12);
+    /* Paleta de apoyo (referencias 2026-11-20). El índigo es el segundo
+       acento del tema claro; bruma y coral son para luz, gráficas y POS. */
+    --dax-indigo:      #2E2B5F;
+    --dax-lavanda:     #7B86C6;
+    --dax-bruma:       #BFD0E6;
+    --dax-coral:       #E5484D;
+    /* Series de apoyo en gráficas (comparativo, barras sin resaltar): no deben ganarle al acento. */
+    --dax-grafica-apoyo: #7B86C6;
+    /* Semánticos de estado — los usan el veredicto de cierre y la píldora
+       del hero del turno. NO son decorativos: no los uses como acento. */
+    --dax-success:     #059669;
+    --dax-warning:     #D97706;
+    --dax-danger:      #DC2626;
+    /* Fondos teñidos de los semánticos — para chips y avisos, nunca para
+       superficies grandes. */
+    --dax-success-soft: color-mix(in srgb, var(--dax-success) 14%, transparent);
+    --dax-warning-soft: color-mix(in srgb, var(--dax-warning) 16%, transparent);
+    --dax-danger-soft:  color-mix(in srgb, var(--dax-danger)  12%, transparent);
+    /* Tinta de los semánticos cuando el texto va ENCIMA de su propio tinte.
+       Sobre claro, --dax-success/--dax-warning no alcanzan AA a 14 px; estas
+       versiones oscurecidas sí. En oscuro la tinta vuelve a ser el semántico,
+       que ahí ya es la variante aclarada. */
+    --dax-success-ink: #047857;
+    --dax-warning-ink: #b45309;
+    --dax-accent-soft: color-mix(in srgb, var(--dax-accent) 14%, transparent);
+    /* Tinta del acento sobre fondos claros/teñidos: el ember lleno no
+       alcanza contraste como texto, el quemado sí. */
+    --dax-accent-text: #C2410C;
+    /* Texto/icono encima del acento: tinta índigo sobre el ember (claro),
+       tinta negra sobre el ámbar (oscuro). */
+    --dax-on-accent:   #17162B;
+    --dax-violet-glow: rgba(46, 43, 95, 0.08);
+    --dax-border:      #D3D3DE;
+    --dax-border-dim:  #DFDFE8;
+    --dax-text:        #17162B;   /* tinta índigo */
+    --dax-text-muted:  #55546B;
+    --dax-text-faint:  #6B6A82;
+    --dax-shadow:      0 1px 2px rgba(23,22,43,0.05), 0 6px 24px rgba(23,22,43,0.08);
+    --dax-shadow-lg:   0 10px 36px rgba(23,22,43,0.14);
+    --dax-modal-backdrop:  rgba(23, 22, 43, 0.45);
+    --dax-row-border:      rgba(23, 22, 43, 0.10);
+    --dax-elevated:        rgba(23, 22, 43, 0.045);
+    --dax-panel:           rgba(23, 22, 43, 0.05);
+    /* Botón primario del kit: píldora de tinta índigo. */
+    --dax-btn-bg:      #17162B;
+    --dax-btn-fg:      #F4F4F8;
+    --dax-btn-bg-hover:#2E2B5F;
+    /* Rótulos (encabezados de tabla, títulos de sección, etiquetas de cifra):
+       en Niebla van en mono con poco espaciado, como en el WMS; en Horizon
+       se quedan en Inter (`initial` deja actuar el valor de cada clase). */
+    --dax-rotulo-font:     var(--font-mono);
+    --dax-rotulo-tracking: 0.06em;
+    --dax-rotulo-peso:     400;
+    /* Luz ambiental del lienzo: ember arriba a la derecha, índigo abajo a
+       la izquierda y un velo de bruma. Con grano. */
+    --dax-ambiente:
+      radial-gradient(56rem 32rem at 96% -12%, rgba(242, 98, 42, 0.20), transparent 62%),
+      radial-gradient(48rem 30rem at -10% 110%, rgba(46, 43, 95, 0.20), transparent 62%),
+      radial-gradient(40rem 24rem at 60% 115%, rgba(123, 134, 198, 0.18), transparent 65%);
+    --dax-grano:       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --dax-barra:       rgba(236, 236, 240, 0.86);   /* cabecera translúcida */
+    /* Tarjeta protagonista: el ember se funde en índigo. */
+    --dax-ember-grad:  radial-gradient(120% 95% at 22% 112%, #FFB37A 0%, #F2622A 34%, #4A3A7A 72%, #1F1D42 100%);
+    /* Cobro en el POS: un color por método, todos de la paleta. */
+    --dax-pago-efectivo:    #F2622A;
+    --dax-pago-efectivo-fg: #17162B;
+    --dax-pago-tarjeta:     #2E2B5F;
+    --dax-pago-tarjeta-fg:  #F4F4F8;
+    --dax-pago-transfer:    #7B86C6;
+    --dax-pago-transfer-fg: #17162B;
+    --dax-pago-mixto:       linear-gradient(100deg, #F2622A 0%, #B04A6A 48%, #2E2B5F 100%);
+    --dax-pago-mixto-fg:    #F4F4F8;
+
+    /* ── PLATFORM (SUPERADMIN) — v2 mono-acento azul, dark profundo ── */
+    --p-bg:        #050505;   /* página */
+    --p-surface:   #100F0E;   /* cards, panels */
+    --p-surface-2: #1A1816;   /* hover, inputs, sub-panels */
+    --p-sidebar:   #000000;   /* sidebar más oscura que el lienzo */
+    --p-border:    #26231F;
+    --p-text:      #F5F2EE;
+    --p-muted:     #8A837B;
+    --p-hint:      #4A4541;
+
+    /* Acento ÚNICO — ámbar Atlas Horizon, igual para todos los giros
+       (decisión 2026-11-18: ya no hay color por preset). */
+    --p-accent:        #FF6A1F;
+    --p-accent-hover:  #EA580C;
+    --p-accent-soft:   rgba(255,106,31,0.12);
+
+    /* Semánticos (estado, NO decorativos) */
+    --p-success:   #22C55E;
+    --p-warning:   #F59E0B;
+    --p-danger:    #EF4444;
+    --p-info:      #A8A29A;   /* neutro cálido: Horizon no usa azul */
+
+    /* Reservados para uso muy puntual (badge SUPERADMIN, etc.) */
+    --p-magenta:   #FF6A1F;
+    --p-purple:    #C2410C;
+
+    /* DEPRECATED v1 — mantenidos para no romper builds existentes.
+       NO usar en código nuevo. Migrar a --p-accent o quitar. */
+    --p-teal:      var(--p-accent);   /* alias a accent */
+    --p-cyan:      var(--p-accent);   /* alias a accent */
+    --p-gradient:  var(--p-accent);  /* sin gradient — color sólido */
+
+    /* ── v2 design pack additions (context/Atlas API UI) ── */
+    --p-border-2:      #1A1816;                    /* hairline interno */
+    --p-accent-line:   rgba(255,106,31,0.35);
+    --font-sans:       "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    --font-display:    "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    --font-mono:       "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --r-sm: 6px;
+    --r-md: 10px;
+    --r-lg: 14px;
+    --r-xl: 18px;
+
+    /* ── SIDEBAR (negro puro — invariante; activo sigue el accent) ── */
+    --sb-bg:          #000000;
+    --sb-border:      rgba(255, 255, 255, 0.10);
+    --sb-text:        rgba(255, 255, 255, 0.85);
+    --sb-text-hover:  #ffffff;
+    --sb-hover-bg:    rgba(255, 255, 255, 0.06);
+    --sb-active-bg:   color-mix(in srgb, var(--p-accent) 20%, transparent);
+    --sb-active-text: color-mix(in srgb, var(--p-accent) 55%, #ffffff);
+    --sb-active-icon: color-mix(in srgb, var(--p-accent) 62%, #ffffff);
+    --sb-active-line: color-mix(in srgb, var(--p-accent) 48%, transparent);
+    --sb-glow:        color-mix(in srgb, var(--p-accent) 42%, transparent);
+    --sb-logo-grad:   linear-gradient(135deg, var(--p-accent) 0%, var(--p-accent-hover) 100%);
+  }
+
+  /* ── Color por preset: RETIRADO (2026-11-18) ──
+     `data-preset` sigue llegando a <html> (enabledModulesStore), pero ya no
+     cambia el acento: toda la plataforma usa el ámbar de la marca. No vuelvas
+     a declarar `[data-preset=…] { --p-accent }` aquí; lo vigila
+     utils/coloresDePreset.test.ts. */
+
+  /* ── MODO OSCURO (override) — Atlas Horizon: negro cálido, vidrio y luz ámbar ── */
+  .dark {
+    --dax-bg:          #050505;
+    --dax-surface:     #0B0A09;
+    --dax-card:        rgba(255, 255, 255, 0.045);
+    --dax-card-solid:  #12100F;
+    --dax-accent:      #FF6A1F;
+    --dax-accent-glow: rgba(255, 106, 31, 0.14);
+    /* Semánticos aclarados para leer sobre el negro. */
+    --dax-success:     #34D399;
+    --dax-warning:     #FBBF24;
+    --dax-danger:      #F87171;
+    --dax-success-soft: color-mix(in srgb, var(--dax-success) 18%, transparent);
+    --dax-warning-soft: color-mix(in srgb, var(--dax-warning) 18%, transparent);
+    --dax-danger-soft:  color-mix(in srgb, var(--dax-danger)  16%, transparent);
+    --dax-success-ink: var(--dax-success);
+    --dax-warning-ink: var(--dax-warning);
+    --dax-accent-soft: color-mix(in srgb, var(--dax-accent) 14%, transparent);
+    --dax-accent-text: #FF8A4C;   /* un punto más claro: texto pequeño sobre negro */
+    --dax-on-accent:   #050505;   /* sobre el ámbar va tinta, no blanco */
+    --dax-violet-glow: rgba(255, 106, 31, 0.18);
+    --dax-border:      rgba(255, 255, 255, 0.14);
+    --dax-border-dim:  rgba(255, 255, 255, 0.08);
+    --dax-text:        #F5F2EE;
+    --dax-text-muted:  #A8A29A;
+    --dax-text-faint:  #8A837B;
+    --dax-shadow:      0 4px 24px rgba(0,0,0,0.4);
+    --dax-shadow-lg:   0 8px 32px rgba(0,0,0,0.55);
+    --dax-modal-backdrop:  rgba(0, 0, 0, 0.72);
+    --dax-row-border:      rgba(255, 255, 255, 0.10);
+    --dax-elevated:        rgba(255, 255, 255, 0.05);
+    --dax-panel:           rgba(255, 255, 255, 0.025);
+    --dax-btn-bg:      #F5F2EE;
+    --dax-btn-fg:      #050505;
+    --dax-btn-bg-hover:#FFFFFF;
+    --dax-rotulo-font:     initial;
+    --dax-rotulo-tracking: initial;
+    --dax-rotulo-peso:     initial;
+    --dax-ambiente:
+      radial-gradient(64rem 36rem at 94% -12%, rgba(255, 106, 31, 0.24), transparent 62%),
+      radial-gradient(52rem 30rem at -8% 112%, rgba(122, 36, 10, 0.38), transparent 60%);
+    --dax-grano:       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --dax-barra:       rgba(5, 5, 5, 0.72);
+    --dax-indigo:      #5B58B8;
+    --dax-lavanda:     #9AA6E0;
+    --dax-bruma:       #C9DBEA;
+    --dax-coral:       #F0646A;
+    --dax-grafica-apoyo: #565C8F;   /* lavanda apagada: sobre negro la llena le gana al ámbar */
+    --dax-ember-grad:  radial-gradient(120% 90% at 30% 110%, #FFB061 0%, #FF6A1F 35%, #8A2B0C 70%, #2A0E05 100%);
+    --dax-pago-efectivo:    #FF6A1F;
+    --dax-pago-efectivo-fg: #050505;
+    --dax-pago-tarjeta:     #4A47A3;
+    --dax-pago-tarjeta-fg:  #F5F2EE;
+    --dax-pago-transfer:    #9AA6E0;
+    --dax-pago-transfer-fg: #050505;
+    --dax-pago-mixto:       linear-gradient(100deg, #FF6A1F 0%, #B04A6A 48%, #4A47A3 100%);
+    --dax-pago-mixto-fg:    #F5F2EE;
+
+    --sb-bg:          #000000;
+    --sb-border:      rgba(255, 255, 255, 0.10);
+    --sb-text:        rgba(255, 255, 255, 0.85);
+    --sb-text-hover:  #ffffff;
+    --sb-hover-bg:    rgba(255, 255, 255, 0.06);
+    --sb-active-bg:   color-mix(in srgb, var(--p-accent) 20%, transparent);
+    --sb-active-text: color-mix(in srgb, var(--p-accent) 55%, #ffffff);
+    --sb-active-icon: color-mix(in srgb, var(--p-accent) 62%, #ffffff);
+    --sb-active-line: color-mix(in srgb, var(--p-accent) 48%, transparent);
+    --sb-glow:        color-mix(in srgb, var(--p-accent) 42%, transparent);
+    --sb-logo-grad:   linear-gradient(135deg, var(--p-accent) 0%, var(--p-accent-hover) 100%);
+  }
+
+  html {    --sb-bg:          #000000;
+    --sb-border:      rgba(255, 255, 255, 0.10);
+    --sb-text:        rgba(255, 255, 255, 0.85);
+    --sb-text-hover:  #ffffff;
+    --sb-hover-bg:    rgba(255, 255, 255, 0.06);
+    --sb-active-bg:   color-mix(in srgb, var(--p-accent) 20%, transparent);
+    --sb-active-text: color-mix(in srgb, var(--p-accent) 55%, #ffffff);
+    --sb-active-icon: color-mix(in srgb, var(--p-accent) 62%, #ffffff);
+    --sb-active-line: color-mix(in srgb, var(--p-accent) 48%, transparent);
+    --sb-glow:        color-mix(in srgb, var(--p-accent) 42%, transparent);
+    --sb-logo-grad:   linear-gradient(135deg, var(--p-accent) 0%, var(--p-accent-hover) 100%);
+  }
+
+  html {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    /* Lienzo Horizon: la luz ambiental va fija detrás de todo; las tarjetas de
+       vidrio la dejan ver. */
+    background: var(--dax-ambiente), var(--dax-bg);
+    background-attachment: fixed;
+    color: var(--dax-text);
+    /* `dvh` y no `vh`: en iOS Safari `100vh` es el viewport SIN la barra de
+       URL, así que la página mide más que la pantalla visible y el último
+       tramo queda debajo del borde. En escritorio dvh == vh. */
+    min-height: 100dvh;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--dax-text-faint) 45%, transparent); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--dax-accent) 60%, transparent); }
+
+  /* Grano de película (en claro y en oscuro). Va detrás
+     del contenido: z-index negativo sobre el fondo del lienzo. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+    background-image: var(--dax-grano);
+  }
+
+  /* ══════════════════════════════════════════════════════
+     LIGHT MODE — Override de clases Tailwind dark-only
+     Arregla bg-slate-*, text-slate-* hardcoded en páginas
+  ══════════════════════════════════════════════════════ */
+
+  /* Backgrounds oscuros → versiones CÁLIDAS claras */
+  html.light .bg-slate-950,
+  html.light .bg-slate-900  { background-color: #ffffff !important; }
+  html.light .bg-slate-800  { background-color: #fbfaf6 !important; }
+  html.light .bg-slate-700  { background-color: #f2efe7 !important; }
+  html.light .bg-slate-600  { background-color: #e8e5dd !important; }
+
+  /* bg-slate-900 con opacidad — todos los slash variants */
+  html.light .bg-slate-900\/60,
+  html.light .bg-slate-900\/40,
+  html.light .bg-slate-900\/30 { background-color: rgba(251,250,246,0.97) !important; }
+
+  /* bg-slate-800 con opacidad */
+  html.light .bg-slate-800\/60,
+  html.light .bg-slate-800\/50,
+  html.light .bg-slate-800\/40,
+  html.light .bg-slate-800\/30,
+  html.light .bg-slate-800\/20 { background-color: rgba(242,239,231,0.9) !important; }
+
+  /* bg-slate-700 con opacidad */
+  html.light .bg-slate-700\/60,
+  html.light .bg-slate-700\/50,
+  html.light .bg-slate-700\/30 { background-color: rgba(232,229,221,0.8) !important; }
+
+  /* Borders oscuros → cálidos claros */
+  html.light .border-slate-700,
+  html.light .border-slate-800  { border-color: rgba(127,102,82,0.24) !important; }
+
+  html.light .border-slate-700\/50,
+  html.light .border-slate-700\/30 { border-color: rgba(127,102,82,0.14) !important; }
+
+  /* Textos claros (para fondos oscuros) → ink cálido en modo claro */
+  html.light .text-slate-100,
+  html.light .text-slate-200,
+  html.light .text-white        { color: #0b0b0b !important; }
+
+  html.light .text-slate-300    { color: #2a2a28 !important; }
+  html.light .text-slate-400    { color: #6b6b66 !important; }
+  html.light .text-slate-500    { color: #6b6b66 !important; }
+  html.light .text-slate-600    { color: #2a2a28 !important; }
+  html.light .text-slate-700    { color: #0b0b0b !important; }
+
+  /* Hover states de botones/tabs con fondo oscuro */
+  html.light .hover\:bg-slate-700:hover  { background-color: #e8e5dd !important; }
+  html.light .hover\:bg-slate-800:hover  { background-color: #f2efe7 !important; }
+  html.light .hover\:bg-slate-600:hover  { background-color: #e8e5dd !important; }
+  html.light .hover\:bg-white\/10:hover  { background-color: rgba(160,120,80,0.09) !important; }
+
+  /* Ring/focus states */
+  html.light .ring-slate-700    { --tw-ring-color: rgba(127,102,82,0.4) !important; }
+
+  /* Divide lines */
+  html.light .divide-slate-800 > * + * { border-color: rgba(127,102,82,0.18) !important; }
+
+  /* Input/select dark backgrounds en páginas */
+  html.light input.bg-slate-900,
+  html.light select.bg-slate-900,
+  html.light textarea.bg-slate-900 {
+    background-color: #ffffff !important;
+    color: #0b0b0b !important;
+    border-color: rgba(127,102,82,0.28) !important;
+  }
+
+  /* border-slate-700/30, /40, /60 — divisores de filas y secciones */
+  html.light .border-slate-700\/30,
+  html.light .border-slate-700\/40,
+  html.light .border-slate-700\/60 { border-color: rgba(127,102,82,0.16) !important; }
+
+  /* border-slate-600 y hover variant */
+  html.light .border-slate-600,
+  html.light .hover\:border-slate-600:hover { border-color: rgba(127,102,82,0.32) !important; }
+
+  /* bg-slate-800/30 y /50 — secciones elevadas en modales */
+  html.light .bg-slate-800\/30  { background-color: rgba(160,120,80,0.06) !important; }
+  html.light .bg-slate-800\/50  { background-color: rgba(160,120,80,0.09) !important; }
+
+  /* bg-black — backdrop de modales */
+  html.light .bg-black\/70 { background-color: rgba(40,32,24,0.42) !important; }
+
+  /* hover:text-white en contexto light */
+  html.light .hover\:text-white:hover { color: var(--dax-text) !important; }
+}
+
+@layer components {
+  /* ─── Card ─────────────────────────────────────── */
+  .dax-card {
+    background: var(--dax-card);
+    border: 1px solid var(--dax-border-dim);
+    border-radius: 22px;
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow: var(--dax-shadow);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  }
+  .dax-card:hover {
+    border-color: var(--dax-border);
+    box-shadow: var(--dax-shadow-lg);
+  }
+
+  /* ─── Panel: el nivel intermedio entre el fondo y la tarjeta. Agrupa
+     tarjetas que responden a un mismo tema; no lleva sombra ni vidrio para
+     que las tarjetas de adentro sigan siendo lo que resalta. ─── */
+  .dax-panel {
+    background: var(--dax-panel);
+    border: 1px solid var(--dax-border-dim);
+    border-radius: 28px;
+    padding: 1rem;
+  }
+  @media (min-width: 640px) { .dax-panel { padding: 1.25rem; } }
+  .dax-panel-titulo {
+    font-size: 1.0625rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--dax-text);
+  }
+
+  /* ─── Título de pantalla (Horizon: ligero y grande, nunca pesado) ─── */
+  .dax-titulo-pagina {
+    font-size: 1.75rem;
+    font-weight: 300;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    color: var(--dax-text);
+  }
+  @media (min-width: 768px) { .dax-titulo-pagina { font-size: 2.25rem; } }
+
+  /* ── Cobro en el POS ───────────────────────────────────────────
+     Un color por método, todos de la paleta de marca: ember (efectivo),
+     índigo (tarjeta), lavanda (transferencia) y ember→índigo (mixto). */
+  .pos-pago {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
+    min-height: 60px; padding: 0 0.5rem;
+    border-radius: 22px; border: 1px solid transparent;
+    font-size: 0.875rem; font-weight: 500;
+    transition: filter 0.15s ease, transform 0.1s ease;
+  }
+  .pos-pago:hover:not(:disabled) { filter: brightness(1.08); }
+  .pos-pago:active:not(:disabled) { transform: scale(0.98); }
+  .pos-pago:focus-visible { outline: 2px solid var(--dax-text); outline-offset: 2px; }
+  .pos-pago:disabled { opacity: 0.3; cursor: not-allowed; }
+  .pos-pago-efectivo { background: var(--dax-pago-efectivo); color: var(--dax-pago-efectivo-fg); }
+  .pos-pago-tarjeta  { background: var(--dax-pago-tarjeta);  color: var(--dax-pago-tarjeta-fg); }
+  .pos-pago-transfer { background: var(--dax-pago-transfer); color: var(--dax-pago-transfer-fg); }
+  .pos-pago-mixto    { background: var(--dax-pago-mixto);    color: var(--dax-pago-mixto-fg); }
+
+  /* ── Menú lateral ──────────────────────────────────────────────
+     Lista sobria: un solo acento. El ítem activo es una píldora teñida de
+     ember con el icono en ember; el resto queda neutro. El menú es oscuro
+     en los dos temas, así que estos valores no cambian con el tema. */
+  .sb-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    min-height: 40px; padding: 0 0.875rem;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 400; line-height: 1.2;
+    color: var(--sb-text); text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  @media (pointer: coarse) { .sb-item { min-height: 44px; } }
+  .sb-item:hover { background: var(--sb-hover-bg); color: var(--sb-text-hover); }
+  .sb-item:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+  .sb-item[aria-current='page'] {
+    background: color-mix(in srgb, var(--p-accent) 18%, transparent);
+    color: var(--sb-text-hover); font-weight: 500;
+  }
+  .sb-item-icono {
+    width: 18px; flex-shrink: 0; text-align: center; font-size: 15px;
+    color: rgba(255, 255, 255, 0.5);
+    transition: color 0.15s ease;
+  }
+  .sb-item:hover .sb-item-icono { color: rgba(255, 255, 255, 0.8); }
+  .sb-item[aria-current='page'] .sb-item-icono { color: var(--p-accent); }
+  .sb-item-rotulo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sb-item-aviso {
+    min-width: 20px; height: 20px; padding: 0 6px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 999px; font-size: 10px; font-weight: 600;
+    background: var(--p-accent); color: var(--sb-bg);
+  }
+  /* Variante del riel contraído: solo icono, redonda. */
+  .sb-item-riel { position: relative; width: 40px; height: 40px; min-height: 0; padding: 0; margin: 0 auto 2px; justify-content: center; }
+  .sb-item-riel .sb-item-aviso { position: absolute; top: -2px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 9px; }
+  .sb-seccion {
+    margin: 0 0.875rem 0.375rem;
+    font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.2em;
+    color: rgba(168, 162, 154, 0.6);
+  }
+  .sb-boton {
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    border-radius: 999px; cursor: pointer;
+    background: transparent; border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.6);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .sb-boton:hover { color: var(--sb-text-hover); background: var(--sb-hover-bg); }
+  .sb-boton:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+
+  /* ─── Botones: `dax-btn-primary` / `-secondary` / `-danger` / `-ghost` son
+     la API oficial del kit (+ `dax-btn-icon` para solo-icono en teléfono).
+     `components/ui/Button` solo envuelve estas clases. ─── */
+  .dax-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--dax-btn-bg);
+    color: var(--dax-btn-fg);
+    font-weight: 500;
+    font-size: 0.8125rem;
+    letter-spacing: -0.005em;
+    padding: 0.5rem 1.15rem;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.2s ease;
+  }
+  .dax-btn-primary:hover:not(:disabled) {
+    background: var(--dax-btn-bg-hover);
+    box-shadow: 0 6px 22px var(--dax-accent-glow);
+  }
+  .dax-btn-primary:focus-visible { outline: 2px solid var(--dax-accent); outline-offset: 3px; }
+  .dax-btn-primary:active:not(:disabled) { transform: scale(0.98); }
+  .dax-btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* ─── Botón secundario ──────────────────────────── */
+  .dax-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--dax-card);
+    color: var(--dax-text);
+    font-weight: 500;
+    font-size: 0.8125rem;
+    padding: 0.5rem 1.15rem;
+    border-radius: 999px;
+    border: 1px solid var(--dax-border);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .dax-btn-secondary:hover:not(:disabled) {
+    background: var(--dax-surface);
+    color: var(--dax-text);
+    border-color: var(--dax-border);
+  }
+  .dax-btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* ─── Botón destructivo ─────────────────────────── */
+  .dax-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--dax-danger-soft);
+    color: var(--dax-danger);
+    font-weight: 500;
+    font-size: 0.8125rem;
+    padding: 0.5rem 1.15rem;
+    border-radius: 999px;
+    border: 1px solid rgba(244, 63, 94, 0.3);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .dax-btn-danger:hover:not(:disabled) {
+    background: #e11d48;
+    color: white;
+    border-color: #e11d48;
+    box-shadow: 0 4px 14px rgba(225, 29, 72, 0.3);
+  }
+  .dax-btn-danger:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* ─── Botón fantasma: el aspecto que tenía la variante `ghost` inline de
+     ui/Button (text-slate-400 hover:text-white hover:bg-slate-700/40 px-4
+     py-2 rounded-lg transition-colors). Letra y peso heredados. ── */
+  .dax-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    color: var(--dax-text-muted);
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .dax-btn-ghost:hover:not(:disabled) { background: var(--dax-elevated); color: var(--dax-text); }
+  .dax-btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* ─── Input ─────────────────────────────────────── */
+  .dax-input {
+    width: 100%;
+    background: var(--dax-card);
+    border: 1px solid var(--dax-border-dim);
+    border-radius: 12px;
+    padding: 0.55rem 0.875rem;
+    color: var(--dax-text);
+    font-size: 0.875rem;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    transition: all 0.25s ease;
+  }
+  .dax-input::placeholder { color: var(--dax-text-faint); }
+  .dax-input:focus {
+    outline: none;
+    border-color: var(--dax-accent);
+    box-shadow: 0 0 0 3px var(--dax-accent-glow);
+  }
+
+  /* ─── Tabla ───────────────────────────────────────
+     Encabezado como rótulo (sin fondo), filas con aire y una regla tenue.
+     El resalte al pasar es neutro: el naranja queda para el dato clave. */
+  .dax-table { width: 100%; border-collapse: collapse; }
+  .dax-table th {
+    font-family: var(--dax-rotulo-font, inherit);
+    font-size: 0.6875rem;
+    font-weight: var(--dax-rotulo-peso, 500);
+    color: var(--dax-text-faint);
+    text-transform: uppercase;
+    letter-spacing: var(--dax-rotulo-tracking, 0.14em);
+    padding: 0.875rem 1.25rem 0.75rem;
+    border-bottom: 1px solid var(--dax-border-dim);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .dax-table td {
+    padding: 0.875rem 1.25rem;
+    font-size: 0.8125rem;
+    color: var(--dax-text-muted);
+    border-bottom: 1px solid var(--dax-border-dim);
+    font-variant-numeric: tabular-nums;
+    transition: background 0.15s ease;
+  }
+  .dax-table tbody tr:hover td { background: var(--dax-elevated); }
+  .dax-table tr:last-child td { border-bottom: none; }
+  /* Tabla compacta (detalle dentro de un modal o tarjeta chica). */
+  .dax-table.text-xs th, .dax-table.text-xs td { padding: 0.625rem 0.875rem; }
+
+  /* ─── Píldoras de estado ──────────────────────────
+     Punto + texto del color del estado sobre su propio tinte. Los colores
+     salen de los tokens, así que contrastan en claro y en oscuro. */
+  .dax-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.2rem 0.625rem;
+    border-radius: 9999px;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    background: color-mix(in srgb, currentColor 13%, transparent);
+  }
+  .dax-badge::before {
+    content: '';
+    width: 0.375rem; height: 0.375rem; flex-shrink: 0;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .dax-badge-green  { color: var(--dax-success-ink); }
+  .dax-badge-red    { color: var(--dax-danger); }
+  .dax-badge-yellow { color: var(--dax-warning-ink); }
+  .dax-badge-blue   { color: var(--dax-accent-text); }
+  .dax-badge-slate  { color: var(--dax-text-muted); background: var(--dax-elevated); }
+  /* Etiqueta informativa (método de pago, categoría): sin punto de estado. */
+  .dax-badge-slate::before { content: none; }
+
+  /* ─── Tipografía corporativa ────────────────────── */
+  .dax-section-title {
+    font-family: var(--dax-rotulo-font, inherit);
+    font-size: 0.625rem;
+    font-weight: var(--dax-rotulo-peso, 500);
+    text-transform: uppercase;
+    letter-spacing: var(--dax-rotulo-tracking, 0.22em);
+    color: var(--dax-text-faint);
+  }
+  .dax-kpi-label {
+    font-family: var(--dax-rotulo-font, inherit);
+    font-size: 0.6rem;
+    font-weight: var(--dax-rotulo-peso, 500);
+    text-transform: uppercase;
+    letter-spacing: var(--dax-rotulo-tracking, 0.2em);
+    color: var(--dax-text-faint);
+  }
+  .dax-kpi-value {
+    font-size: 1.9rem;
+    font-weight: 300;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.045em;
+    color: var(--dax-text);
+  }
+  /* La cifra se encoge para caber en su tarjeta: KpiCard pasa el largo del
+     texto en --kpi-largo y el ancho sale de la propia tarjeta (cqi), así que
+     funciona igual en una rejilla de 6 que en una de 2. Nunca crece de 1.9rem;
+     si ni al mínimo cabe, parte renglón en vez de salirse. */
+  .dax-kpi { container-type: inline-size; }
+  /* Icono de la cifra: círculo neutro; el color lo lleva la tarjeta, no el icono. */
+  .dax-kpi-icono {
+    width: 1.75rem; height: 1.75rem; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 999px;
+    background: var(--dax-elevated);
+    border: 1px solid var(--dax-border-dim);
+    color: var(--dax-text-muted);
+    font-size: 0.7rem;
+  }
+  /* Píldora de la variación (▲ 12 %). El color de la letra lo pone el <p>. */
+  .dax-kpi-pildora {
+    display: inline-flex; align-items: center; gap: 0.2rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    font-weight: 500;
+  }
+  /* Tarjeta protagonista (card ember de Horizon): una por pantalla. Es igual
+     en claro y en oscuro: es la luz de la marca, no una superficie del tema. */
+  .dax-kpi-ember,
+  .dax-kpi-ember:hover {
+    background: var(--dax-ember-grad);
+    border-color: rgba(255, 190, 140, 0.35);
+    color: #FFF4EA;
+  }
+  .dax-kpi-ember .dax-kpi-label { color: rgba(255, 244, 234, 0.78); }
+  .dax-kpi-ember .dax-kpi-value { color: #FFF4EA; }
+  .dax-kpi-ember .dax-kpi-icono {
+    background: rgba(5, 5, 5, 0.22);
+    border-color: rgba(255, 230, 210, 0.3);
+    color: #FFF4EA;
+  }
+  .dax-kpi-ember .dax-kpi-ember-texto { color: rgba(255, 244, 234, 0.82); }
+  .dax-kpi-ember .dax-kpi-pildora { background: rgba(5, 5, 5, 0.28); }
+  .dax-kpi .dax-kpi-value {
+    font-size: clamp(0.95rem, calc(100cqi / (var(--kpi-largo, 8) * 0.6)), 1.9rem);
+    overflow-wrap: anywhere;
+  }
+
+  /* Tap target móvil — se aplica por pantalla a los botones de solo icono.
+     Los sube al piso de 44x44 en <md sin tocar el layout de escritorio. */
+  @media (max-width: 767px) {
+    .dax-btn-icon {
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
+
+/* Transición al cambiar de ruta — la pantalla nueva entra en vez de aparecer
+   de golpe. Fuera de @layer para que gane; motion.css la anula con
+   prefers-reduced-motion y con html.ui-no-motion. */
+@keyframes route-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.route-fade {
+  animation: route-fade-in 0.18s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cajon-lateral { transition: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   BASE RESPONSIVA — teléfono y tablet
+   (fuera de @layer a propósito: así estas reglas van DESPUÉS de las
+   utilidades de Tailwind en el CSS final y ganan por orden a un
+   `text-xs`/`p-6` suelto sobre el mismo elemento. Nada de esto aplica
+   en escritorio: todo vive detrás de una media query.)
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ─── 1. Inputs sin el zoom automático de iOS ──────────────────────
+   Safari en iPhone hace zoom al enfocar cualquier campo con
+   `font-size < 16px` y NO lo revierte al salir: la pantalla queda
+   ampliada ~1.14x y desplazada — es buena parte de la sensación de
+   "se descuadra". `index.html` declara `initial-scale=1.0` sin
+   `maximum-scale` (correcto para accesibilidad), así que la única
+   cura es subir el tamaño del texto del campo.
+
+   El corte es la intersección de las dos reglas del plan: pantalla
+   táctil (`pointer: coarse` — el puntero PRIMARIO es el dedo, no un
+   ratón) Y por debajo de 1024 px, para que un escritorio —incluso uno
+   con pantalla táctil y ratón— se vea exactamente igual que hoy.
+   Se excluyen los controles sin texto (casillas, radios, rangos,
+   color, archivo) y los botones, donde `font-size` no evita el zoom
+   pero sí cambiaría el diseño. */
+/* Es un PISO, no un tope: un campo que ya lleva un tamaño explícito (el
+   importe recibido del cobro en text-4xl, los montos de apertura/cierre en
+   text-xl/2xl) conserva el suyo. Los :not() van en el selector porque esta
+   regla, por su cadena de atributos, gana en especificidad a cualquier
+   utilidad de tamaño. */
+@media (pointer: coarse) and (max-width: 1023px) {
+  .dax-input:not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl):not(.text-4xl),
+  select.dax-input,
+  textarea.dax-input,
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']):not([type='button']):not([type='submit']):not([type='reset']):not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl):not(.text-4xl),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* ─── 2. Molde de modales: `.dax-modal` ────────────────────────────
+   CÓMO SE USA (olas 2 y 3): la clase va en la TARJETA del modal,
+   junto a las que ya tenga. El fondo (scrim) no se toca:
+
+     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+       <div className="dax-card dax-modal p-6 w-full max-w-md">…</div>
+     </div>
+
+   Qué garantiza:
+   · En cualquier ancho — la tarjeta nunca pasa de 90dvh y desplaza por
+     dentro (`overflow-y: auto`), así que el encabezado y los botones
+     siempre son alcanzables. Sin esto, un hijo más alto que la pantalla
+     dentro de un scrim `items-center` desborda por ARRIBA y por ABAJO y
+     ninguno de los dos extremos se puede alcanzar.
+   · `overscroll-behavior: contain` — el desplazamiento no se "escapa"
+     a la página de atrás al llegar al final.
+   · Por debajo de `sm` (640 px) — hoja inferior (bottom-sheet): la
+     tarjeta se ancla al borde inferior a todo lo ancho, con las
+     esquinas superiores redondeadas y el hueco de la barra de inicio
+     (`env(safe-area-inset-bottom)`) respetado. Se usa `position: fixed`
+     para que funcione sin tocar el scrim: cualquiera de los que hay en
+     el repo (`fixed inset-0 … p-4`) sirve tal cual.
+   · `max-width` se anula solo en `<sm` (la hoja es de borde a borde);
+     el `max-w-*` de la tarjeta sigue mandando de `sm` hacia arriba.
+
+   Opcional: `.dax-modal-footer` en el contenedor de los botones de
+   acción para que queden pegados abajo y visibles con el teclado
+   abierto (es el caso de Cobrar / Guardar).
+
+   Si la tarjeta ya trae su propio cuerpo desplazable (el patrón
+   `flex flex-col` + cabecera fija + `<div className="flex-1
+   overflow-y-auto">`), añádele `.dax-modal` igual: lo que aporta es el
+   tope de alto y la hoja inferior, y su `overflow-y: auto` queda
+   inerte porque el cuerpo ya absorbe el desbordamiento. */
+.dax-modal {
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 639px) {
+  .dax-modal {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    max-height: 90dvh;
+    border-radius: 16px 16px 0 0;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+  /* La tarjeta de vidrio (`dax-card`, 5 % de opacidad) sobre la hoja del
+     carrito dejaba ver los renglones detrás del monto de cobro. */
+  .dax-card.dax-modal { background: var(--dax-card-solid); }
+}
+
+/* Pie de acciones pegado al fondo de la tarjeta. Vive DENTRO de
+   `.dax-modal` (que es el contenedor que desplaza), así que `sticky`
+   funciona: los botones no se van con el scroll ni con el teclado. */
+.dax-modal-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: auto;
+  background: var(--dax-card-solid);
+  padding-top: 0.75rem;
+}
+
+/* Botones del pie de un modal: objetivo táctil de 44 px en teléfono. */
+@media (max-width: 767px) {
+  .dax-modal-footer button,
+  .dax-modal-footer a { min-height: 44px; }
+}
+
+/* ─── 3. Barra de filtros: en teléfono cada control ocupa el ancho ────
+   `BarraFiltros` (components/ui) pinta `.dax-filtros`; en escritorio es
+   la fila `flex flex-wrap` de siempre y cada hijo conserva su `w-36`.
+   Bajo `sm` cada hijo directo va a todo lo ancho (esta regla, fuera de
+   @layer, gana a la utilidad `w-36`). `ParFechas` es el hijo `.grid`:
+   bajo `sm` sigue siendo rejilla de 2 columnas (su `sm:contents` solo
+   aplica de 640 hacia arriba) y sus dos campos llenan cada una. Los
+   `.dax-input` se estiran solo como hijos directos de la barra o de
+   `ParFechas`: un campo anidado junto a un botón de icono no se aprieta.
+   La acción (aplicar/exportar) queda a todo lo ancho y con 44 px de alto. */
+@media (max-width: 639px) {
+  .dax-filtros > * { width: 100%; max-width: none; }
+  .dax-filtros > .grid > * { width: 100%; max-width: none; min-width: 0; }
+  .dax-filtros > .dax-input,
+  .dax-filtros > .grid > .dax-input { width: 100%; }
+  .dax-filtros-accion > * { width: 100%; min-height: 44px; }
+}
+.dax-card.dax-modal { background: var(--dax-card-solid); }
