@@ -76,11 +76,12 @@ function uuid(): string {
   })
 }
 
-export async function enqueueSale(payload: unknown): Promise<PendingSale> {
+/** `desde`: cuándo se intentó cobrar, si fue antes de encolarla. */
+export async function enqueueSale(payload: unknown, desde = Date.now()): Promise<PendingSale> {
   const entry: PendingSale = {
     id: uuid(),
     payload,
-    enqueued_at: Date.now(),
+    enqueued_at: desde,
     attempts: 0,
   }
   const db = await openDB()

@@ -35,6 +35,16 @@ El login es el del core. La sesión se guarda en el navegador por dominio: entra
 
 El código está en `src/utils/offlineQueue.ts`. Borrar los datos del navegador con ventas pendientes las pierde: hasta enviarse, esa es la única copia.
 
+## Ticket guardado
+
+`src/utils/ticketGuardado.ts` guarda el ticket abierto en el navegador, separado por organización, usuario y sucursal.
+
+- Antes de enviar una venta se guarda también su contenido completo. Si la página se cierra sin conocer el resultado, esa venta pasa a la cola con el mismo `client_uuid` y **no vuelve al carrito**. Así no se cobra dos veces.
+- Se reenvía cuando cumple 2 minutos, para no cruzarse con el envío original.
+- Solo una pestaña guarda y recupera; usa Web Locks. Sin esa función del navegador, el ticket no se guarda.
+- Un ticket caduca a las 12 horas. Un cobro sin confirmar no caduca.
+- Un vale aplicado no se recupera: hay que volver a capturarlo.
+
 ## Teléfono y tableta
 
 Las reglas están al final de `src/index.css`, en «Caja en teléfono y tableta».

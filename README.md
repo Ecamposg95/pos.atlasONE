@@ -44,7 +44,8 @@ Escanear el código de una pieza agrega una pieza; el de una caja agrega la caja
 - **Tableta:** productos y ticket en dos columnas; acostada, el menú empieza en iconos.
 - **Cámara:** el botón junto al buscador lee códigos de barras y QR, uno tras otro.
 - **Teclado:** solo aparece cuando tocas un campo. Un lector Bluetooth funciona sin tocar nada.
-- **Instalable:** desde el navegador, «Agregar a pantalla de inicio».
+- **Ticket guardado:** si el equipo cierra la página, el ticket abierto se recupera al volver, hasta 12 horas después.
+- **Instalable:** Chrome en Android, Safari en iPhone y iPad, Chrome o Edge en computadora. Los pasos están en la [guía de caja](docs/GUIA-DE-CAJA.md#instalarla-como-aplicación).
 
 ## Cómo está construida
 
@@ -96,7 +97,6 @@ docs/              documentación
 ## Límites conocidos
 
 - **Sin internet:** se puede terminar en efectivo una venta con los productos ya en pantalla; se envía sola al volver la red. Buscar en el catálogo o recargar la página requiere conexión.
-- **Teléfono y tableta:** si el sistema cierra la página en segundo plano, el ticket abierto se pierde. Pausarlo lo guarda.
 - **Impresora:** se elige en cada equipo y no se hereda de `app.atlasone.com.mx`.
 - **Pendiente de validar en tienda:** impresora, cajón y lector físicos, y la cámara en iPhone, iPad y Android reales.
 

@@ -23,8 +23,18 @@ Abre **pos.atlasone.com.mx** y escribe tu usuario y contraseña de Atlas ONE.
 - Toca la **cámara** junto al buscador y apunta al código. Puedes leer varios seguidos; al terminar, toca **Listo**.
 - La primera vez, acepta el permiso de la cámara.
 - En teléfono, toca **Ver carrito** para revisar el ticket y cobrar.
-- Si vas a cambiar de aplicación a media venta, **pausa el ticket** primero.
-- Para tenerla como aplicación: menú del navegador, **Agregar a pantalla de inicio**.
+- Si el teléfono cierra la página, entra de nuevo con tu usuario en el mismo equipo: tu ticket sigue ahí.
+- Si se cerró **durante un cobro**, no lo cobres de nuevo. La venta queda en ventas pendientes y se confirma sola en unos minutos.
+
+## Instalarla como aplicación
+
+| Equipo | Navegador | Pasos |
+|---|---|---|
+| Android | **Chrome** | Menú ⋮ → **Agregar a la pantalla principal** → **Instalar** |
+| iPhone y iPad | **Safari** | **Compartir** → **Agregar a inicio** |
+| Computadora | **Chrome** o **Edge** | Icono de instalar en la barra de direcciones |
+
+Antes de instalar, envía las ventas pendientes. En iPhone y iPad la aplicación no comparte datos con Safari: vuelve a entrar con tu usuario y acepta el permiso de la cámara.
 
 ## Si se va el internet
 

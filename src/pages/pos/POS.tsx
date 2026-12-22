@@ -16,6 +16,7 @@ import { useAuthStore } from '../../store/authStore'
 import { useCapacidad, useEnabledModulesStore } from '../../store/enabledModulesStore'
 import { saneaCobro } from '../../utils/capacidades'
 import { useCarritoEnHoja, useIsMobile } from '../../hooks/useIsMobile'
+import { desmarcarCobro, iniciarTicketGuardado, marcarCobro } from '../../utils/ticketGuardado'
 import { BotonAgente } from '../../components/ai/BotonAgente'
 import { useExchangeRateStore } from '../../store/exchangeRateStore'
 import { useCardSurchargeStore } from '../../store/cardSurchargeStore'
@@ -137,7 +138,7 @@ export function POS() {
     void import('../../components/pos/AltaRapidaProducto').catch(() => {})
     void import('../../components/pos/EditarProductoPos').catch(() => {})
   }, [canEditProducts])
-  const { branch } = useAuthStore()
+  const { branch, org } = useAuthStore()
   const isBranch = !!branch && branch.branch_type !== 'HQ'
 
   // El temporizador del toast anterior se cancela SIEMPRE: si no, el `setTimeout`
@@ -350,6 +351,7 @@ export function POS() {
       tip_amount: hayPropina ? store.tip || 0 : 0,
       parked_ticket_id: store.currentParkedId ?? undefined,
     }
+    marcarCobro(payload)
     try {
       const sale = await salesApi.create(payload)
       store.clearCart()
@@ -400,6 +402,7 @@ export function POS() {
           showToast('No se pudo guardar la venta offline', 'error')
         }
       } else {
+        desmarcarCobro()
         // El motivo del rechazo es lo único que la cajera puede accionar con el
         // dinero ya en la mano, así que se muestra tal cual. `detail` llega como
         // texto en los HTTPException de create_sale y como arreglo en los 422 de
@@ -501,6 +504,20 @@ export function POS() {
       window.removeEventListener('online', onOnline)
     }
   }, [runFlush, refreshOfflineQueue])
+
+  // ----- Ticket guardado en el equipo -----
+  useEffect(() => {
+    if (!user) return
+    void iniciarTicketGuardado(org?.id, user.id, user.branch_id).then((r) => {
+      if (!r) return
+      if (r.tipo === 'ticket') { showToast('Recuperé el ticket que tenías abierto'); return }
+      const monto = formatCurrency(paidAmountOf(r.payload))
+      showToast(r.tipo === 'cobro'
+        ? `La página se cerró durante un cobro de ${monto}. No lo cobres de nuevo: se está confirmando en ventas pendientes`
+        : `Hay un cobro de ${monto} sin confirmar. No lo cobres de nuevo y avisa a tu gerente`, 'error', true)
+      void refreshOfflineQueue()
+    })
+  }, [user?.id, user?.branch_id, org?.id, refreshOfflineQueue])
 
   // ----- Park (Pausar) -----
   // Snapshot del carrito a tabla `parked_tickets`. NO crea SalesDocument,
