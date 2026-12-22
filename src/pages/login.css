@@ -4,7 +4,7 @@
    ventana con la terminal encendida sobre la colina).
    Login.tsx se importa sin lazy, así que esta hoja viaja en el CSS
    global: todo va bajo `.login` para no filtrarse a otras pantallas.
-   Inter la inyecta Login.tsx (useFuenteLogin). El paisaje es CSS + un
+   Inter se sirve desde aquí mismo (index.css). El paisaje es CSS + un
    SVG en línea: no descarga ninguna imagen.
    ───────────────────────────────────────────────────────────── */
 

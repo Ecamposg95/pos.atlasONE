@@ -13,7 +13,8 @@ import { needsPicker, pickVariantForCart, variantShortLabel } from './variantPic
 import { formatCurrency } from '../../utils/currency'
 import { useExchangeRateStore } from '../../store/exchangeRateStore'
 import { formatUsd, usdEquivalent } from '../../utils/usd'
-import { useEsTelefono } from '../../hooks/useIsMobile'
+import { esTactil, useCarritoEnHoja } from '../../hooks/useIsMobile'
+import { hayCamara, LectorCamara, type Lectura } from './LectorCamara'
 
 const EDIT_ROLES = ['ADMINISTRADOR', 'DUEÑO', 'GERENTE', 'CAJERO']
 
@@ -83,7 +84,7 @@ export function ProductSearch({ refreshKey = 0 }: ProductSearchProps = {}) {
   // En teléfono cada producto es una fila con miniatura: la foto cuadrada a
   // todo lo ancho dejaba ver un solo producto por pantalla (y sin fotos era
   // un hueco gris de 340 px).
-  const esTelefono = useEsTelefono()
+  const esTelefono = useCarritoEnHoja()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<Product[]>([])
   const [loading, setLoading] = useState(false)
@@ -106,7 +107,8 @@ export function ProductSearch({ refreshKey = 0 }: ProductSearchProps = {}) {
   // El escáner teclea sobre el input: si un clic en un resultado se lleva el
   // foco, el siguiente código de barras se pierde. Se devuelve en el frame
   // siguiente, ya con el DOM de resultados actualizado.
-  const devolverFoco = () => requestAnimationFrame(() => inputRef.current?.focus())
+  // Con el dedo es al revés: se suelta para que el teclado no tape los productos.
+  const devolverFoco = () => requestAnimationFrame(() => { if (esTactil()) inputRef.current?.blur(); else inputRef.current?.focus() })
 
   useEffect(() => { resultsRef.current = results }, [results])
 
@@ -194,7 +196,7 @@ export function ProductSearch({ refreshKey = 0 }: ProductSearchProps = {}) {
   escaneoRef.current = (c) => { search(c).then((d) => { if (d.length === 1) agregarEscaneo(d[0], c); else setQuery(c) }) }
   useEffect(() => {
     const hayModal = () => !!document.querySelector('.dax-modal, [role="dialog"][aria-modal="true"]')
-    const foco = () => setTimeout(() => { if (!hayModal()) inputRef.current?.focus() }, 60)
+    const foco = () => setTimeout(() => { if (!hayModal() && !esTactil()) inputRef.current?.focus() }, 60)
     const escaneo = (e: Event) => { if (!hayModal()) escaneoRef.current((e as CustomEvent).detail) }
     const tecla = (e: KeyboardEvent) => {
       if (e.key === 'F2') { e.preventDefault(); if (!hayModal()) { inputRef.current?.focus(); inputRef.current?.select() } return }
@@ -297,6 +299,22 @@ export function ProductSearch({ refreshKey = 0 }: ProductSearchProps = {}) {
     addToCart(p)
   }
 
+  // Cámara: agrega y dice qué pasó, sin cerrar para poder leer el siguiente.
+  const [camara, setCamara] = useState(false)
+  const leerConCamara = async (codigo: string): Promise<Lectura> => {
+    const d = await search(codigo)
+    if (d.length === 0) return { ok: false, texto: `Sin resultados para ${codigo}` }
+    if (d.length > 1) { setCamara(false); setQuery(codigo); return { ok: true, texto: '' } }
+    const p = d[0]
+    const piezas = () => usePOSStore.getState().cart.reduce((a, c) => a + c.quantity, 0)
+    const antes = piezas()
+    agregarEscaneo(p, codigo)
+    if (piezas() > antes) return { ok: true, texto: `${p.sale_name ?? p.name} agregado` }
+    // Falta elegir talla: esa ventana va debajo de la cámara.
+    if (needsPicker(p)) { setCamara(false); return { ok: true, texto: '' } }
+    return { ok: false, texto: `${p.sale_name ?? p.name}: no hay más existencia` }
+  }
+
   const stockNum = (p: Product) => Number(p.stock_total ?? 0)
 
   // Qué lista mostrar según si hay búsqueda activa
@@ -306,23 +324,36 @@ export function ProductSearch({ refreshKey = 0 }: ProductSearchProps = {}) {
   return (
     <div className="flex flex-col h-full">
       {/* Search input + sort */}
-      <div className="p-3 flex items-center gap-2" style={{ borderBottom: '1px solid var(--dax-border-dim)' }}>
-        <div className="relative flex-1">
+      <div className="pos-buscador" style={{ borderBottom: '1px solid var(--dax-border-dim)' }}>
+      <div className="p-3 max-md:py-2 flex items-center gap-2">
+        <div className="relative flex-1 min-w-0">
           <i className="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-sm" style={{ color: 'var(--dax-text-faint)' }} />
           <input
             ref={inputRef}
             type="text"
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
             value={query}
             onChange={(e) => handleChange(e.target.value)}
             onKeyDown={handleKeyDown}
             className="dax-input pl-9 w-full"
             placeholder="Buscar por nombre o SKU..."
-            autoFocus
+            autoFocus={!esTactil()}
           />
           {loading && (
             <i className="fa-solid fa-spinner fa-spin absolute right-3 top-1/2 -translate-y-1/2 text-sm" style={{ color: 'var(--dax-text-faint)' }} />
           )}
         </div>
+        {esTactil() && hayCamara() && (
+          <button type="button" onClick={() => { inputRef.current?.blur(); setCamara(true) }} className="dax-btn-icon rounded-xl flex-shrink-0" style={{ border: '1px solid var(--dax-border)', color: 'var(--dax-text-muted)' }} aria-label="Escanear con la cámara">
+            <i className="fa-solid fa-camera" aria-hidden="true" />
+          </button>
+        )}
+        <div className="pos-orden">
+        <i className="pos-orden-icono fa-solid fa-arrow-down-wide-short" aria-hidden="true" />
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortOrder)}
@@ -335,10 +366,12 @@ export function ProductSearch({ refreshKey = 0 }: ProductSearchProps = {}) {
           <option value="price_asc">Precio ↑</option>
           <option value="price_desc">Precio ↓</option>
         </select>
+        </div>
+      </div>
       </div>
 
       {/* Results grid */}
-      <div className="flex-1 overflow-y-auto p-3">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 max-md:pt-2">
 
         {/* Título contextual cuando no hay búsqueda */}
         {!query.trim() && displayResults.length > 0 && (
@@ -365,7 +398,7 @@ export function ProductSearch({ refreshKey = 0 }: ProductSearchProps = {}) {
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-2">
+        <div className={`grid gap-2 ${esTelefono ? 'pos-lista' : 'pos-tarjetas xl:grid-cols-3'}`}>
           {displayResults.map((p) => {
             const matched = p.variants?.find((v) => v.id === p.matched_variant_id)
             const stock = (p.variants?.length ?? 0) > 1
@@ -377,6 +410,15 @@ export function ProductSearch({ refreshKey = 0 }: ProductSearchProps = {}) {
             const isLimit = limitId === p.id
             const isInCart = inCart > 0
             const tiers = buildTierDisplay(p, price)
+            const existencia = isLimit ? (
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-600/20 text-red-600">
+                        Límite
+                      </span>
+                    ) : (
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${stock > 0 ? 'bg-emerald-600/20 text-emerald-700' : 'bg-red-600/20 text-red-600'}`}>
+                        {stock > 0 ? `${stock} stock` : 'Sin stock'}
+                      </span>
+                    )
             return (
               <div
                 key={p.id}
@@ -401,7 +443,7 @@ export function ProductSearch({ refreshKey = 0 }: ProductSearchProps = {}) {
                     style={{ background: p.image_url ? undefined : 'var(--dax-elevated)' }}
                   >
                     {p.image_url ? (
-                      <img src={p.image_url} alt="" className="w-full h-full object-cover" />
+                      <img src={p.image_url} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                     ) : (
                       <i className={`fa-solid fa-box ${esTelefono ? 'text-base' : 'text-2xl'}`} style={{ color: 'var(--dax-text-faint)' }} />
                     )}
@@ -413,7 +455,7 @@ export function ProductSearch({ refreshKey = 0 }: ProductSearchProps = {}) {
                     {p.sale_name ?? p.name}
                   </p>
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-[11px] font-mono truncate" style={{ color: 'var(--dax-text-faint)' }}>{p.sku}</p>
+                    <p className="text-[11px] font-mono truncate max-md:flex-1" style={{ color: 'var(--dax-text-faint)' }}>{p.sku}</p>
                     {(p.variants?.length ?? 0) > 1 && (
                       <span
                         className="text-[9px] font-bold px-1.5 py-0.5 rounded flex-shrink-0"
@@ -430,22 +472,24 @@ export function ProductSearch({ refreshKey = 0 }: ProductSearchProps = {}) {
                         IVA
                       </span>
                     )}
+                    {esTelefono && existencia}
                   </div>
 
                   {/* Precios — base en línea completa, tiers extra en fila debajo */}
                   {tiers.length > 0 && (
-                    <div className="flex flex-col gap-1 pt-1">
+                    <div className={esTelefono ? 'grid gap-1' : 'flex flex-col gap-1 pt-1'}
+                         style={esTelefono ? { gridTemplateColumns: tiers.length > 1 ? `1fr ${Math.min(tiers.length - 1, 3)}fr` : '1fr' } : undefined}>
                       {/* Precio base (Menudeo) — prominente, full width */}
                       <div
-                        className="rounded-lg px-2 py-1.5 flex flex-wrap items-center justify-between gap-x-2"
+                        className={esTelefono ? 'rounded-md px-1 py-1 flex flex-col items-center justify-center min-w-0' : 'rounded-lg px-2 py-1.5 flex flex-wrap items-center justify-between gap-x-2'}
                         style={{ background: tiers[0].bg, border: `1px solid ${tiers[0].border}` }}
                         title={tiers[0].name}
                       >
-                        <span className="text-[10px] font-bold uppercase tracking-wider"
+                        <span className={`${esTelefono ? 'text-[9px] leading-none' : 'text-[10px]'} font-bold uppercase tracking-wider`}
                               style={{ color: tiers[0].color }}>
                           {tiers[0].label}
                         </span>
-                        <span className="text-base font-black tabular-nums whitespace-nowrap"
+                        <span className={`${esTelefono ? 'text-sm leading-tight mt-0.5' : 'text-base'} font-black tabular-nums whitespace-nowrap`}
                               style={{ color: tiers[0].color }}>
                           {formatCurrency(tiers[0].value)}
                         </span>
@@ -488,17 +532,7 @@ export function ProductSearch({ refreshKey = 0 }: ProductSearchProps = {}) {
                     </div>
                   )}
 
-                  <div className="flex items-end justify-end mt-auto pt-1">
-                    {isLimit ? (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-600/20 text-red-600">
-                        Límite
-                      </span>
-                    ) : (
-                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${stock > 0 ? 'bg-emerald-600/20 text-emerald-700' : 'bg-red-600/20 text-red-600'}`}>
-                        {stock > 0 ? `${stock} stock` : 'Sin stock'}
-                      </span>
-                    )}
-                  </div>
+                  {!esTelefono && <div className="flex items-end justify-end mt-auto pt-1">{existencia}</div>}
                   </div>
                 </button>
                 <button
@@ -507,7 +541,7 @@ export function ProductSearch({ refreshKey = 0 }: ProductSearchProps = {}) {
                   aria-label="Ver detalles"
                   className={esTelefono
                     ? 'w-11 h-11 flex-shrink-0 self-center flex items-center justify-center text-sm rounded-xl border transition-colors'
-                    : 'w-full mt-1 py-1.5 text-xs font-semibold rounded-xl border transition-colors'}
+                    : 'tactil w-full mt-1 py-1.5 text-xs font-semibold rounded-xl border transition-colors'}
                   style={{ borderColor: 'var(--dax-border)', color: 'var(--dax-text-muted)' }}
                   onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255, 161, 74,0.08)' }}
                   onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent' }}
@@ -533,6 +567,8 @@ export function ProductSearch({ refreshKey = 0 }: ProductSearchProps = {}) {
           if (query.trim()) search(query)
         }}
       />
+
+      {camara && <LectorCamara onCodigo={leerConCamara} onClose={() => setCamara(false)} />}
 
       {pickerFor && (
         <VariantPickerModal

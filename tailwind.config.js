@@ -15,6 +15,8 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   darkMode: 'class',
+  // En pantalla táctil el «hover» se queda pegado después de tocar.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {

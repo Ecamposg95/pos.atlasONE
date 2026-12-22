@@ -12,7 +12,8 @@ import { inicioDe } from './rutasCaja'
 import { useAuthStore } from './store/authStore'
 import { useEnabledModulesStore } from './store/enabledModulesStore'
 
-const POS = lazy(() => import('./pages/pos/POS').then((m) => ({ default: m.POS })))
+const cargarPOS = () => import('./pages/pos/POS')
+const POS = lazy(() => cargarPOS().then((m) => ({ default: m.POS })))
 const MiDia = lazy(() => import('./pages/pos/AtlasPOS').then((m) => ({ default: m.AtlasPOS })))
 const Ventas = lazy(() => import('./pages/sales/SalesHistory').then((m) => ({ default: m.SalesHistory })))
 const Cortes = lazy(() => import('./pages/finance/CashHistory').then((m) => ({ default: m.CashHistory })))
@@ -48,6 +49,8 @@ export default function App() {
   const hydrate = useAuthStore((s) => s.hydrate)
   const [listo, setListo] = useState(false)
   useEffect(() => { hydrate(); setListo(true) }, [hydrate])
+  // Cobrar se descarga mientras la persona escribe su contraseña.
+  useEffect(() => { const t = setTimeout(() => { cargarPOS().catch(() => {}) }, 800); return () => clearTimeout(t) }, [])
 
   // Los modales se cierran con este evento (igual que en atlas-one).
   const atajos = useMemo(() => [{

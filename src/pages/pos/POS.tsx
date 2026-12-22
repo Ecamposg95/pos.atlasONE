@@ -15,7 +15,8 @@ import { usePOSStore } from '../../store/posStore'
 import { useAuthStore } from '../../store/authStore'
 import { useCapacidad, useEnabledModulesStore } from '../../store/enabledModulesStore'
 import { saneaCobro } from '../../utils/capacidades'
-import { useEsTelefono } from '../../hooks/useIsMobile'
+import { useCarritoEnHoja, useIsMobile } from '../../hooks/useIsMobile'
+import { BotonAgente } from '../../components/ai/BotonAgente'
 import { useExchangeRateStore } from '../../store/exchangeRateStore'
 import { useCardSurchargeStore } from '../../store/cardSurchargeStore'
 import { isCardSurchargeError, surchargeFor } from './cardSurcharge'
@@ -94,7 +95,8 @@ export function POS() {
   // —y no solo con clases— para que el `CartPanel` exista UNA vez en el árbol:
   // duplicarlo con `hidden`/`md:flex` montaría dos veces sus modales internos
   // (ficha de producto, cliente) y dos suscripciones al store.
-  const esTelefono = useEsTelefono()
+  const esTelefono = useCarritoEnHoja()
+  const menuEnCajon = useIsMobile()
   const [carritoAbierto, setCarritoAbierto] = useState(false)
   // Ticket por WhatsApp: en teléfono no hay agente de impresión. Tras cobrar
   // queda un aviso con el botón; se va solo al empezar la siguiente venta.
@@ -640,7 +642,7 @@ export function POS() {
   // cinco renglones y se comían el 40 % del alto del teléfono (C6).
   // `dax-btn-icon` los deja en 44×44 exactos por debajo de `md`.
   const actionBtn = 'dax-btn-icon flex items-center gap-2 text-sm font-bold px-2.5 md:px-3.5 rounded-xl min-h-[44px] transition-colors active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed border'
-  const actionLabel = 'hidden md:inline'
+  const actionLabel = 'pos-rotulo'
 
   // Una sola instancia del carrito: en `≥ md` vive en la columna derecha, en
   // teléfono dentro de la hoja inferior.
@@ -713,23 +715,31 @@ export function POS() {
       {/* Consolidated header — single bar. Inerte durante el cobro (ver efecto). */}
       <div
         ref={barraRef}
-        className={`flex items-center gap-2 flex-wrap px-4 py-2.5 flex-shrink-0 ${
+        className={`flex items-center gap-2 flex-wrap px-3 lg:px-4 py-2 lg:py-2.5 flex-shrink-0 ${
           payModal !== null ? 'opacity-50' : ''
         }`}
         style={{ background: 'var(--dax-surface)', borderBottom: '1px solid var(--dax-border-dim)' }}
       >
+        {menuEnCajon && (
+          <>
+            <button type="button" onClick={() => window.dispatchEvent(new Event('atlas:menu'))} className="dax-btn-icon flex-shrink-0" style={{ color: 'var(--dax-text)' }} aria-label="Abrir menú" aria-controls="cajon-lateral">
+              <i className="fa-solid fa-bars text-sm" aria-hidden="true" />
+            </button>
+            <BotonAgente variante="barra" />
+          </>
+        )}
         {/* ← Mi día — solo en sucursal */}
         {isBranch && (
           <>
             <Link
               to="/atlas-pos"
-              className="flex items-center gap-1.5 text-sm font-semibold transition-colors"
+              className="pos-midia tactil flex items-center gap-1.5 text-sm font-semibold transition-colors"
               style={{ color: 'var(--dax-text-muted)' }}
             >
               <i className="fa-solid fa-chevron-left text-[10px]" />
               Mi día
             </Link>
-            <div className="w-px h-4 flex-shrink-0" style={{ background: 'var(--dax-border-dim)' }} />
+            <div className="pos-midia w-px h-4 flex-shrink-0" style={{ background: 'var(--dax-border-dim)' }} />
           </>
         )}
 
@@ -768,7 +778,7 @@ export function POS() {
         <div className="flex-1" />
 
         {/* Botones de acción */}
-        <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="pos-acciones flex items-center gap-1.5 flex-wrap">
           <button
             onClick={() => setCashMovement('IN')}
             className={actionBtn}
@@ -931,7 +941,10 @@ export function POS() {
       {esTelefono && avisoVenta && (
         <div className="flex-shrink-0 flex items-center gap-2 px-4 py-2 bg-dax-success-soft border-t border-dax-border-dim">
           <i className="fa-solid fa-circle-check text-dax-success" aria-hidden="true" />
-          <span className="flex-1 min-w-0 truncate text-sm font-semibold text-dax-text">Venta {avisoVenta.folio}</span>
+          <span className="flex-1 min-w-0 text-sm font-semibold text-dax-text">
+            <span className="block truncate text-xs">Venta {avisoVenta.folio}</span>
+            {!!ultimaVenta?.cambio && <span data-testid="cambio-telefono" className="block whitespace-nowrap">Cambio <span className="text-lg font-black tabular-nums">{formatCurrency(ultimaVenta.cambio)}</span></span>}
+          </span>
           <button type="button" onClick={() => setTicketWa({ id: avisoVenta.id })} className="dax-btn-primary text-xs flex-shrink-0"
                   aria-label={`Enviar ticket ${avisoVenta.folio} por WhatsApp`}>
             <i className="fa-brands fa-whatsapp" aria-hidden="true" /> WhatsApp
@@ -1003,7 +1016,7 @@ export function POS() {
               de cubrir la pantalla. El fondo va en línea, sin blur. */}
           <div
             ref={panelDerechoRef}
-            className="dax-modal w-full max-w-lg h-[85dvh] flex flex-col rounded-t-2xl"
+            className="dax-modal pos-hoja w-full max-w-lg h-[92dvh] flex flex-col rounded-t-2xl"
             style={{ background: 'var(--dax-card-solid)', border: '1px solid var(--dax-border-dim)' }}
             role="dialog"
             aria-modal="true"

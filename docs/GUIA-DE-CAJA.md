@@ -18,6 +18,14 @@ Abre **pos.atlasone.com.mx** y escribe tu usuario y contraseña de Atlas ONE.
 
 **Si alguien tiene que esperar:** presiona **F8** para pausar el ticket y retómalo desde Pendientes.
 
+## En teléfono o tableta
+
+- Toca la **cámara** junto al buscador y apunta al código. Puedes leer varios seguidos; al terminar, toca **Listo**.
+- La primera vez, acepta el permiso de la cámara.
+- En teléfono, toca **Ver carrito** para revisar el ticket y cobrar.
+- Si vas a cambiar de aplicación a media venta, **pausa el ticket** primero.
+- Para tenerla como aplicación: menú del navegador, **Agregar a pantalla de inicio**.
+
 ## Si se va el internet
 
 - Termina la venta que tienes abierta, solo en **efectivo**.

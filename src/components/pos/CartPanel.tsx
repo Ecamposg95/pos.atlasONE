@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { usePOSStore, puedeAplicarCaja } from '../../store/posStore'
-import { useEsTelefono } from '../../hooks/useIsMobile'
+import { useCarritoEnHoja } from '../../hooks/useIsMobile'
 import { toast } from '../../store/toastStore'
 import { productsApi } from '../../api/products'
 import type { CartItem } from '../../types/sales'
@@ -80,7 +80,7 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
   const opciones = opcionesPorPerfil(useEnabledModulesStore((s) => s.perfilUi))
   // Un descuento que ya viene (ticket pausado) se sigue viendo aunque básico esconda el control.
   const muestraDescuentoGlobal = opciones.descuentos || globalDiscount > 0
-  const esTelefono = useEsTelefono()
+  const esTelefono = useCarritoEnHoja()
   const [editingGlobalDisc, setEditingGlobalDisc] = useState(false)
   // El cliente se asigna desde aquí: el cajero no tenía dónde hacerlo.
   const [clienteAbierto, setClienteAbierto] = useState(false)
@@ -261,6 +261,7 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
         {editingQty === key ? (
           <input
             type="number"
+            inputMode="decimal"
             value={qtyInput}
             onChange={(e) => setQtyInput(e.target.value)}
             onBlur={() => {
@@ -300,7 +301,7 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
   }
 
   return (
-    <div className="relative flex flex-col h-full" style={{ background: 'var(--dax-card)', borderLeft: '1px solid var(--dax-border-dim)' }}>
+    <div className="pos-carrito relative flex flex-col h-full" style={{ background: 'var(--dax-card)', borderLeft: '1px solid var(--dax-border-dim)' }}>
       {/* Header. `relative z-30` lo deja por encima del velo de caja cerrada
           (`absolute inset-0 z-20` más abajo), que si no se comía el clic en
           "Cliente" — y anotar el cliente no cobra nada. */}
@@ -386,7 +387,7 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
       )}
 
       {/* Items */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="pos-lineas flex-1 min-h-0 overflow-y-auto overscroll-contain">
         {isEmpty && ultimaVenta ? (
           <div data-testid="ultima-venta" className="flex flex-col items-center justify-center h-full text-center p-8">
             <i className={`fa-solid ${ultimaVenta.sinRed ? 'fa-cloud-arrow-up text-dax-warning' : 'fa-circle-check text-dax-success'} text-4xl mb-3`} aria-hidden="true" />
@@ -434,7 +435,7 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
                   <div className="flex items-start gap-2 mb-1.5">
                     <button
                       onClick={() => openDetail(displayItem)}
-                      className="flex-1 min-w-0 font-bold text-base leading-snug text-left hover:text-indigo-400 transition-colors truncate max-md:whitespace-normal"
+                      className="tactil flex-1 min-w-0 font-bold text-base leading-snug text-left hover:text-indigo-400 transition-colors truncate max-md:whitespace-normal"
                       style={{ color: 'var(--dax-text)' }}
                       title="Ver detalles"
                     >
@@ -507,6 +508,7 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
                       <span className="text-[10px]" style={{ color: 'var(--dax-text-muted)' }}>Descuento:</span>
                       <input
                         type="number"
+                        inputMode="decimal"
                         value={discountInput}
                         onChange={(e) => setDiscountInput(e.target.value)}
                         onBlur={() => {
@@ -543,9 +545,9 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
                     const addGhostUnit = () => addItem(piezaDesdeFantasma(displayItem))
 
                     return (
-                    <div className="flex items-center gap-2 mb-1 max-md:flex-wrap">
+                    <div className="pos-fila flex items-center gap-2 mb-1">
                       {/* Label: icono pieza o badge equivalente a caja */}
-                      <div className="flex items-center gap-1.5 w-16 flex-shrink-0">
+                      <div className={`flex items-center gap-1.5 w-16 flex-shrink-0 ${boxEquiv > 0 ? '' : 'pos-fila-pza'}`}>
                         {boxEquiv > 0 ? (
                           <span
                             className="flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded"
@@ -600,9 +602,9 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
                           `display: contents` y desaparece, así que sus hijos
                           vuelven a ser hijos directos de la fila y el reparto
                           de escritorio queda idéntico al de hoy. */}
-                      <div className="flex items-center gap-1.5 w-full justify-end md:contents">
+                      <div className="pos-fila-extra">
                         {unitItem && editingDiscount !== priceKey && (
-                          <div className="flex items-center gap-1.5 md:ml-auto">
+                          <div className="pos-fila-extra-precio flex items-center gap-1.5 ml-auto">
                             <button
                               ref={(el) => {
                                 if (editingPrice === priceKey) activePriceTriggerRef.current = el
@@ -691,7 +693,7 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
                     return (
                       <div
                         key={cajaKey}
-                        className="flex items-start gap-2 mt-2 pt-2 max-md:flex-wrap"
+                        className="pos-fila flex items-start gap-2 mt-2 pt-2"
                         style={{ borderTop: '1px dashed color-mix(in srgb, var(--dax-accent) 35%, transparent)' }}
                       >
                         <span className="flex items-center gap-1.5 w-16 flex-shrink-0 text-xs font-bold text-indigo-400 mt-1">
@@ -797,6 +799,7 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
         )}
       </div>
 
+      <div className="pos-cobro flex-shrink-0">
       {/* Totales */}
       <div className="px-4 pt-3 pb-2 space-y-1.5 text-base" style={{ borderTop: '1px solid var(--dax-border-dim)' }}>
         <div className="flex justify-between" style={{ color: 'var(--dax-text-muted)' }}>
@@ -814,6 +817,7 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
               <i className="fa-solid fa-tag text-[10px] text-dax-text" />
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 max="100"
                 step="1"
@@ -840,7 +844,7 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
                 setEditingGlobalDisc(true)
                 setGlobalDiscInput(String(globalDiscount || 0))
               }}
-              className="rounded-full px-3 py-2 border transition-colors text-xs font-medium flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed bg-dax-warning-soft border-dax-warning text-dax-text"
+              className="tactil rounded-full px-3 py-2 border transition-colors text-xs font-medium flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed bg-dax-warning-soft border-dax-warning text-dax-text"
               title={`Descuento global -${globalDiscount}% (${formatCurrency(globalDiscountAmount)})`}
             >
               <i className="fa-solid fa-tag text-[10px] text-dax-muted" aria-hidden="true" />
@@ -853,7 +857,7 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
                 setGlobalDiscInput(String(globalDiscount || 0))
               }}
               disabled={cart.length === 0}
-              className="rounded-full px-3 py-2 border transition-colors text-xs font-medium flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed bg-dax-card border-dax-border text-dax-text hover:bg-dax-elevated"
+              className="tactil rounded-full px-3 py-2 border transition-colors text-xs font-medium flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed bg-dax-card border-dax-border text-dax-text hover:bg-dax-elevated"
               title="Aplicar descuento global al ticket"
             >
               <i className="fa-solid fa-tag text-[10px] text-dax-muted" aria-hidden="true" />
@@ -888,7 +892,7 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
                   }
                 }}
                 disabled={cart.length === 0}
-                className="rounded-full px-3 py-2 border transition-colors text-xs font-medium flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed bg-dax-card border-dax-border text-dax-text hover:bg-dax-elevated"
+                className="tactil rounded-full px-3 py-2 border transition-colors text-xs font-medium flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed bg-dax-card border-dax-border text-dax-text hover:bg-dax-elevated"
                 title="Aplica precio caja a los productos del carrito que tengan un escalón más barato. Respeta los precios puestos a mano."
               >
                 <i className="fa-solid fa-box text-[10px] text-dax-muted" aria-hidden="true" />
@@ -897,7 +901,7 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
             ) : (
               <button
                 onClick={() => restoreAutoTier()}
-                className="rounded-full px-3 py-2 border transition-colors text-xs font-medium flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed bg-dax-success-soft border-dax-success text-dax-text"
+                className="tactil rounded-full px-3 py-2 border transition-colors text-xs font-medium flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed bg-dax-success-soft border-dax-success text-dax-text"
                 title={`Caja aplicada en ${appliedCount}/${totalCount} — clic para restaurar`}
               >
                 <i className="fa-solid fa-box text-[10px] text-dax-muted" aria-hidden="true" />
@@ -973,16 +977,18 @@ export function CartPanel({ onPay, onPark, customerName, onClearCustomer, sessio
       <div className="px-3 pb-3">
         {/* `< sm`: 2×2 (con cuatro columnas "Transfer." se cortaba en 76 px).
             `≥ sm`: el reparto 1.4/1/1/1 de siempre. */}
-        <div className="grid gap-2 grid-cols-2 sm:[grid-template-columns:1.4fr_1fr_1fr_1fr]">
+        <div className="pos-pagos grid gap-2 grid-cols-2 sm:[grid-template-columns:1.4fr_1fr_1fr_1fr]">
           {/* Las clases van completas (no armadas con plantilla) para que Tailwind no las purgue. */}
           {([['CASH', 'pos-pago-efectivo', 'fa-money-bill', 'Efectivo'], ['CARD', 'pos-pago-tarjeta', 'fa-credit-card', 'Tarjeta'],
             ['TRANSFER', 'pos-pago-transfer', 'fa-mobile-screen', 'Transfer.'], ['MIXED', 'pos-pago-mixto', 'fa-layer-group', 'Mixto']] as const).map(([metodo, clase, icono, rotulo]) => (
             <button key={metodo} type="button" onClick={() => onPay(metodo)} disabled={isEmpty || (sinRed && metodo !== 'CASH')} title={sinRed && metodo !== 'CASH' ? 'Sin internet solo se cobra en efectivo' : undefined} className={`pos-pago ${clase}`}>
               <i className={`fa-solid ${icono} text-lg`} aria-hidden="true" />
-              <span>{rotulo}{metodo === 'CASH' && !esTelefono && <kbd className="ml-1.5 text-[11px] font-mono opacity-70">F9</kbd>}</span>
+              <span>{rotulo}{metodo === 'CASH' && !esTelefono && <kbd className="solo-teclado ml-1.5 text-[11px] font-mono opacity-70">F9</kbd>}</span>
             </button>
           ))}
         </div>
+      </div>
+
       </div>
 
       {/* Overlay: procesando. Sube a z-40 para seguir tapando el header, que

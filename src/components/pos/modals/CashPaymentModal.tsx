@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { esTactil } from '../../../hooks/useIsMobile'
 import { formatCurrency } from '../../../utils/currency'
 import { cashPaymentValidity, OVERPAY_FACTOR } from '../../../pages/pos/cashPayment'
 
@@ -64,12 +65,13 @@ export function CashPaymentModal({ total, onClose, onConfirm }: Props) {
       style={{ background: 'var(--dax-modal-backdrop)' }}
       onClick={onClose}
     >
-      <div className="dax-card dax-modal p-6 pb-0 w-full max-w-[560px]" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-baseline justify-between mb-1">
+      <div className="dax-card dax-modal pos-efectivo p-6 pb-0 w-full max-w-[560px]" onClick={(e) => e.stopPropagation()}>
+        <div className="pos-efectivo-titulo flex items-baseline justify-between mb-1">
           <h3 className="text-xl font-black" style={{ color: 'var(--dax-text)' }}>Pago en Efectivo</h3>
           <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--dax-text-faint)' }}>Cobro</span>
         </div>
 
+        <div className="pos-efectivo-montos">
         {/* Total destacado */}
         <div className="rounded-xl p-3 mb-3 text-center" style={{ background: 'var(--dax-elevated)', border: '1px solid var(--dax-border-dim)' }}>
           <p className="text-[10px] font-bold uppercase tracking-wider mb-0.5" style={{ color: 'var(--dax-text-faint)' }}>Total a cobrar</p>
@@ -84,7 +86,7 @@ export function CashPaymentModal({ total, onClose, onConfirm }: Props) {
             </label>
             <button
               onClick={() => setReceived('')}
-              className="text-[10px] font-bold text-red-500 hover:text-red-600 uppercase transition"
+              className="tactil px-3 -my-2 -mr-3 text-[10px] font-bold text-red-500 hover:text-red-600 uppercase transition"
             >
               Limpiar
             </button>
@@ -99,7 +101,9 @@ export function CashPaymentModal({ total, onClose, onConfirm }: Props) {
             inputMode="decimal"
             min={0}
             step="0.50"
-            autoFocus
+            enterKeyHint="done"
+            // Con el dedo se cobra con los billetes de abajo: el teclado los taparía.
+            autoFocus={!esTactil()}
           />
           {validity.overpay && (
             <p className="mt-1.5 text-sm font-semibold" style={{ color: 'var(--p-danger)' }} role="alert">
@@ -122,10 +126,13 @@ export function CashPaymentModal({ total, onClose, onConfirm }: Props) {
           </p>
         </div>
 
+        </div>
+
+        <div className="pos-efectivo-billetes">
         {/* Pago rápido — denominaciones grandes */}
         <div className="mb-3">
           <p className="text-[10px] font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--dax-text-muted)' }}>Pago rápido</p>
-          <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-5 gap-1.5">
             {QUICK.map((d) => (
               <button
                 key={d}
@@ -142,7 +149,7 @@ export function CashPaymentModal({ total, onClose, onConfirm }: Props) {
         {/* Billetes */}
         <div className="mb-1">
           <p className="text-[10px] font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--dax-text-faint)' }}>Billetes</p>
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 mb-2">
+          <div className="grid grid-cols-6 gap-1.5 mb-2">
             {BILLS.map((d) => (
               <button
                 key={d}
@@ -197,6 +204,7 @@ export function CashPaymentModal({ total, onClose, onConfirm }: Props) {
           </div>
           <span className="text-xs font-semibold" style={{ color: 'var(--dax-text-muted)' }}>Imprimir Ticket</span>
         </label>
+        </div>
 
         <div className="dax-modal-footer flex gap-2 pb-6">
           <button onClick={onClose} className="dax-btn-secondary flex-1 min-h-[52px]">Cancelar</button>

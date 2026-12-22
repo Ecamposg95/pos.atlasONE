@@ -20,9 +20,9 @@ function media(marker: string): string {
 }
 
 describe('inputs sin el zoom automático de iOS', () => {
-  const b = media('@media (pointer: coarse) and (max-width: 1023px)')
+  const b = media('@media (pointer: coarse) {\n  .dax-input:not')
 
-  it('sube los campos a 16px en pantalla táctil por debajo de 1024', () => {
+  it('sube los campos a 16px en pantalla táctil, también en tableta acostada', () => {
     expect(b).toMatch(/\.dax-input[^}]*font-size:\s*16px/)
     expect(b).toMatch(/textarea/)
     expect(b).toMatch(/select/)
@@ -33,8 +33,8 @@ describe('inputs sin el zoom automático de iOS', () => {
     expect(b).toMatch(/:not\(\[type='radio'\]\)/)
   })
 
-  it('no aplica en escritorio: el corte es táctil Y < 1024', () => {
-    expect(b.startsWith('@media (pointer: coarse) and (max-width: 1023px)')).toBe(true)
+  it('no aplica en escritorio: el corte es el puntero táctil', () => {
+    expect(b.startsWith('@media (pointer: coarse)')).toBe(true)
   })
 })
 

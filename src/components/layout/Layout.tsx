@@ -12,7 +12,8 @@ import { routeTitle } from './navConfig'
 import { AnfitrionAgente, BotonAgente } from '../ai/BotonAgente'
 
 export function Layout() {
-  const [collapsed, setCollapsed] = useState(false)
+  // En tableta acostada el menú empieza en iconos: ese ancho es del ticket.
+  const [collapsed, setCollapsed] = useState(() => !!window.matchMedia?.('(pointer: coarse) and (max-width: 1279px)').matches)
   const location = useLocation()
 
   const esMovil = useIsMobile()
@@ -22,6 +23,13 @@ export function Layout() {
   // El cajón se cierra al navegar. Sin esto queda abierto sobre la pantalla
   // nueva y se siente roto.
   useEffect(() => { setCajonAbierto(false) }, [location.pathname])
+
+  // Cobrar no lleva esta barra en teléfono: su propio botón pide el menú.
+  useEffect(() => {
+    const abrir = () => setCajonAbierto(true)
+    window.addEventListener('atlas:menu', abrir)
+    return () => window.removeEventListener('atlas:menu', abrir)
+  }, [])
 
   // ...y con Escape, como cualquier diálogo.
   useEffect(() => {
@@ -94,7 +102,7 @@ export function Layout() {
             pantalla, y el botón de contraer, el cambio de sucursal, el usuario
             y el cierre de sesión viven en el menú lateral. Por debajo de
             1024 px el menú es un cajón y esta barra es lo único que lo abre. */}
-        {esMovil && (
+        {esMovil && !isFullBleed && (
           <header
             className="flex items-center gap-3 px-3 flex-shrink-0"
             style={{

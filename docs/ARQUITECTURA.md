@@ -35,6 +35,16 @@ El login es el del core. La sesión se guarda en el navegador por dominio: entra
 
 El código está en `src/utils/offlineQueue.ts`. Borrar los datos del navegador con ventas pendientes las pierde: hasta enviarse, esa es la única copia.
 
+## Teléfono y tableta
+
+Las reglas están al final de `src/index.css`, en «Caja en teléfono y tableta».
+
+- `useCarritoEnHoja()` decide entre hoja y dos columnas. Un teléfono acostado cuenta como teléfono.
+- El buscador, las tarjetas y los renglones se miden contra su columna (`@container`), no contra la pantalla.
+- `esTactil()` evita enfocar campos solos: en pantalla táctil eso abre el teclado.
+- `LectorCamara.tsx` usa el lector del navegador si existe; si no, descarga ZXing solo en ese momento.
+- Las fuentes y los iconos se sirven desde este dominio.
+
 ## Servidor
 
 `servidor/index.mjs` lee `dist/` al arrancar y solo entrega esos archivos.

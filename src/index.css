@@ -1,6 +1,10 @@
 /* Atlas Horizon (2026-11-18): Inter para todo, JetBrains Mono para folios y códigos.
    Sin peso 700: lo más pesado que se descarga es 600. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import '@fortawesome/fontawesome-free/css/fontawesome.css';
+@import '@fortawesome/fontawesome-free/css/solid.css';
+@import '@fortawesome/fontawesome-free/css/brands.css';
+@font-face { font-family: 'Inter'; font-weight: 100 900; font-display: swap; src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 100 800; font-display: swap; src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); }
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -774,10 +778,9 @@
    `maximum-scale` (correcto para accesibilidad), así que la única
    cura es subir el tamaño del texto del campo.
 
-   El corte es la intersección de las dos reglas del plan: pantalla
-   táctil (`pointer: coarse` — el puntero PRIMARIO es el dedo, no un
-   ratón) Y por debajo de 1024 px, para que un escritorio —incluso uno
-   con pantalla táctil y ratón— se vea exactamente igual que hoy.
+   El corte es la pantalla táctil (`pointer: coarse`: el puntero PRIMARIO es
+   el dedo, no un ratón), de cualquier ancho: una tableta acostada pasa de
+   1024 px y también hace zoom. Un escritorio con ratón no cambia.
    Se excluyen los controles sin texto (casillas, radios, rangos,
    color, archivo) y los botones, donde `font-size` no evita el zoom
    pero sí cambiaría el diseño. */
@@ -786,7 +789,7 @@
    text-xl/2xl) conserva el suyo. Los :not() van en el selector porque esta
    regla, por su cadena de atributos, gana en especificidad a cualquier
    utilidad de tamaño. */
-@media (pointer: coarse) and (max-width: 1023px) {
+@media (pointer: coarse) {
   .dax-input:not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl):not(.text-4xl),
   select.dax-input,
   textarea.dax-input,
@@ -890,3 +893,83 @@
   .dax-filtros-accion > * { width: 100%; min-height: 44px; }
 }
 .dax-card.dax-modal { background: var(--dax-card-solid); }
+
+/* ══════════════════════════════════════════════════════════════════
+   CAJA EN TELÉFONO Y TABLETA
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Jalar hacia abajo no recarga la página: se perdería el ticket abierto. */
+html, body { overscroll-behavior-y: none; }
+/* Tocar «+» varias veces seguidas suma; no hace zoom. */
+button, a, select, label, [role='button'] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+@media (pointer: coarse) {
+  .dax-btn-primary, .dax-btn-secondary, .dax-btn-ghost, .dax-btn-danger, .dax-btn-icon,
+  .dax-input, .tactil { min-height: 44px; }
+  .dax-btn-icon, .sb-boton { min-width: 44px; }
+  .dax-btn-icon { display: inline-flex; align-items: center; justify-content: center; }
+  .sb-boton { min-height: 44px; }
+  .solo-teclado { display: none; }
+}
+
+/* Barra de acciones: un solo renglón; si no cabe, se desliza. */
+@media (max-width: 1279px) {
+  .pos-acciones { flex-wrap: nowrap; gap: 4px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .pos-acciones::-webkit-scrollbar { display: none; }
+  .pos-acciones > button { flex-shrink: 0; font-size: 13px; padding-inline: 10px; }
+}
+@media (max-width: 799px), (max-height: 500px) {
+  .pos-rotulo { display: none; }
+  .pos-acciones > button { min-width: 44px; justify-content: center; }
+}
+@media (max-width: 799px) { .pos-acciones { justify-content: space-between; } }
+@media (max-width: 479px) { .pos-midia { display: none; } .pos-acciones { width: 100%; } }
+
+/* Buscador y tarjetas se miden contra su columna, no contra la pantalla. */
+.pos-buscador { container-type: inline-size; }
+.pos-orden-icono { display: none; }
+@container (max-width: 420px) {
+  .pos-orden { position: relative; width: 44px; height: 44px; flex-shrink: 0; border: 1px solid var(--dax-border); border-radius: 12px; }
+  .pos-orden select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .pos-orden:focus-within { outline: 2px solid var(--dax-accent); outline-offset: 1px; }
+  .pos-orden-icono { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--dax-text-muted); }
+}
+.pos-lista { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+@media (max-width: 1279px) {
+  .pos-tarjetas { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .pos-tarjetas .aspect-square { aspect-ratio: 4 / 3; }
+}
+
+/* Renglón del ticket: en columna angosta, «Caja» ya no se corta. */
+.pos-lineas { container-type: inline-size; }
+.pos-fila-extra { display: contents; }
+@container (max-width: 540px) {
+  .pos-fila { flex-wrap: wrap; }
+  .pos-fila-pza { display: none; }
+  .pos-fila-extra-precio { margin-left: auto; }
+}
+@container (max-width: 440px) {
+  .pos-fila-extra { display: flex; align-items: center; gap: 6px; width: 100%; justify-content: flex-end; }
+  .pos-fila-extra-precio { margin-left: 0; }
+}
+
+/* Teléfono acostado: ticket a la izquierda, total y cobro a la derecha. */
+@media (max-height: 500px) and (max-width: 950px) {
+  .dax-modal.pos-hoja { position: static; height: 100dvh; max-height: 100dvh; max-width: none; border-radius: 0; padding-bottom: 0;
+    padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .pos-carrito { display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto auto minmax(0, 1fr); }
+  .pos-carrito > * { grid-column: 1; }
+  .pos-carrito > .pos-lineas { grid-row: 3; }
+  .pos-carrito > .pos-cobro { grid-column: 2; grid-row: 1 / -1; display: flex; flex-direction: column; justify-content: flex-end; overflow-y: auto; border-left: 1px solid var(--dax-border-dim); }
+  .pos-cobro .pos-pagos { grid-template-columns: 1fr 1fr; }
+  .dax-modal { max-height: 96dvh; }  /* Efectivo: montos a la izquierda, billetes a la derecha, todo a la vista. */
+  .dax-modal.pos-efectivo { display: grid; grid-template-columns: 1fr 1.25fr; column-gap: 16px; max-width: 900px; padding: 12px 16px 0; }
+  .pos-efectivo-titulo { display: none; }
+  .pos-efectivo-montos > * { margin-bottom: 8px; padding-block: 6px; }
+  .pos-efectivo-montos .text-4xl { font-size: 1.5rem; line-height: 1.75rem; }
+  .pos-efectivo-montos .dax-input { padding-block: 6px; }
+  .pos-efectivo-billetes p { margin-bottom: 2px; }
+  .pos-efectivo-billetes > * { margin-bottom: 4px; }
+  .pos-efectivo-billetes > label { margin: 0; padding-block: 8px; }
+  .pos-efectivo .dax-modal-footer { grid-column: 1 / -1; padding-block: 8px; }
+}

@@ -8,18 +8,6 @@ import './login-niebla.css'
 
 /* Inter solo hace falta aquí: se inyecta al montar el login para no
    sumarla a index.html (la ruta crítica del POS no la descarga). */
-const FUENTE_LOGIN = 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap'
-
-function useFuenteLogin() {
-  useEffect(() => {
-    if (document.querySelector(`link[href="${FUENTE_LOGIN}"]`)) return
-    const link = document.createElement('link')
-    link.rel = 'stylesheet'
-    link.href = FUENTE_LOGIN
-    document.head.appendChild(link)
-  }, [])
-}
-
 /* Marca de Atlas Tech (la "A" en el círculo). Vive aquí porque solo el login
    y «Cuenta suspendida» la usan; el resto de la app sigue con AtlasMark. */
 export function MarcaAtlas() {
@@ -242,7 +230,6 @@ export function LoginPage() {
   const setAuth = useAuthStore((s) => s.setAuth)
   const setBranch = useAuthStore((s) => s.setBranch)
   const { theme } = useTheme()
-  useFuenteLogin()
 
   const revelar = () => {
     setIsRevealed(true)

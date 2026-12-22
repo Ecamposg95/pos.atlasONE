@@ -37,3 +37,15 @@ export function useIsMobile(): boolean {
 export function useEsTelefono(): boolean {
   return useMediaQuery(`(max-width: ${PHONE_BREAKPOINT - 1}px)`)
 }
+
+/** `true` cuando el carrito se abre como hoja: teléfono de pie o acostado
+ *  (~390 px de alto no alcanzan para dos columnas). 950 deja fuera a las
+ *  tabletas, que con el teclado abierto también quedan bajas. */
+export function useCarritoEnHoja(): boolean {
+  return useMediaQuery('(max-width: 767px), (max-height: 500px) and (max-width: 950px)')
+}
+
+/** El puntero principal es el dedo. Ahí enfocar un campo abre el teclado y
+ *  tapa media pantalla, así que solo se enfoca cuando la persona lo toca. */
+export const esTactil = (): boolean =>
+  typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches
