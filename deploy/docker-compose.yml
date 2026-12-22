@@ -1,0 +1,24 @@
+# /srv/apps/pos-atlasone/docker-compose.yml. Pantallas estáticas: sin .env ni base.
+services:
+  pos-atlasone:
+    image: pos-atlasone:${POS_VERSION:?falta POS_VERSION; lo pone desplegar.sh}
+    build:
+      context: ./src
+      args: { POS_VERSION: "${POS_VERSION}" }
+    container_name: pos-atlasone
+    restart: unless-stopped
+    expose: ["8789"]
+    networks: [edge]
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 256M, pids: 128 }
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+networks:
+  edge:
+    external: true
